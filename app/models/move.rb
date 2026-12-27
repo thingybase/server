@@ -11,6 +11,7 @@ class Move < ApplicationRecord
     optional: true
 
   validate :new_item_container_is_container
+  validate :new_item_container_is_in_account
 
   validates :account,
     presence: true,
@@ -29,6 +30,11 @@ class Move < ApplicationRecord
     source: :origin
 
   private
+    def new_item_container_is_in_account
+      return if new_item_container.nil? || !new_item_container_id_changed?
+      errors.add :new_item_container, "must be in the same account" if new_item_container.account != account
+    end
+
     def new_item_container_is_container
       return if new_item_container.nil? or new_item_container&.container?
       errors.add :new_item_container, "must be a container"

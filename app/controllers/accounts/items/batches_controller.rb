@@ -1,26 +1,15 @@
-module Accounts
-  module Items
-    class BatchesController < ::Items::BatchesController
-      protected
-        def navigation_key
-          "Items"
-        end
+module Accounts::Items
+  # Does something with lots of an account's items at once.
+  class BatchesController < Accounts::BaseController
+    include BatchActions
 
-        def self.parent_resource
-          Account
-        end
-
-        def find_account
-          parent_resource
-        end
-
-        def items_scope
-          parent_resource.items.roots.container_then_item
-        end
-
-        def delete_redirect_url
-          account_items_url(@account)
-        end
+    class New < BatchActions::New
+      def subtitle = "Select items"
+      def icon = "chest-open"
     end
+
+    private
+      def items = @account.items.roots.container_then_item
+      def deleted_url = account_items_url(@account)
   end
 end

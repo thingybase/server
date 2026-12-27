@@ -4,6 +4,8 @@
 class Views::Dashboard < Views::Base
   include Components::Account::Layout::Aliases
 
+  register_output_helper :local_time_ago
+
   attr_accessor :account, :current_user
 
   def title = @account.name

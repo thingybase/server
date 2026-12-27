@@ -1,5 +1,6 @@
-# Deals with rendering a PDF for the #show action, and a .png that can be used
-# to preview the PDF without having all sorts of weird PDF viewer artifacts.
+# Shows a page about a PDF, the PDF, and a PNG of it that can be used as a preview without
+# having all sorts of weird PDF viewer artifacts. Controllers define `Show` and
+# `prawn_document`.
 module PreviewablePdf
   extend ActiveSupport::Concern
 
@@ -9,15 +10,9 @@ module PreviewablePdf
 
   def show
     respond_to do |format|
-      format.html
-      format.pdf do
-        send_data prawn_document.render, disposition: "inline", type: "application/pdf"
-      end
-      format.png do
-        prawn_png do |png|
-          send_data png, disposition: "inline", type: "image/png"
-        end
-      end
+      format.html { render component }
+      format.pdf { send_data prawn_document.render, disposition: "inline", type: "application/pdf" }
+      format.png { send_data prawn_png, disposition: "inline", type: "image/png" }
     end
   end
 
@@ -38,11 +33,7 @@ module PreviewablePdf
           "-sOutputFile=#{png_path}", pdf_path,
           exception: true
 
-        yield File.binread(png_path)
+        File.binread(png_path)
       end
-    end
-
-    def prawn_document
-      Prawn::Document::new
     end
 end

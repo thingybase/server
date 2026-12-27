@@ -1,32 +1,54 @@
 module Items
-  class MovementsController < Oxidizer::NestedResourcesController
-    include AccountLayout
-    before_action :redirect_to_existing_movement, only: :new
+  # Creates a moving label for an item.
+  class MovementsController < BaseController
+    before_action do
+      if @item.movement
+        redirect_to @item.movement
+      elsif @account.move.nil?
+        redirect_to new_account_move_url(@account), alert: "Start a move first"
+      end
+    end
 
-    private
-      def create_redirect_url
-        movement_url @movement
+    before_action do
+      @containers = account_containers.path_options
+      @movement = Movement.new(move: @account.move, account: @account, user: current_user, origin: @item, destination: @item.parent)
+      authorize @movement
+    end
+
+    class Form < DataForm
+      def initialize(movement, containers:, **)
+        super(movement, **)
+        @containers = containers
       end
 
-      def permitted_params
-        [:destination_id]
+      def view_template
+        SelectField :destination_id, @containers, label: "Destination", hint: "Where will it be moved?"
+        Submit { "Create moving label" }
+      end
+    end
+
+    class New < Views::Dashboard
+      attr_accessor :item, :movement, :containers
+
+      def title = "Move #{@item.name}"
+      def subtitle = "Choose where you'd like to move #{@item.name}"
+      def icon = "dolly-cart"
+
+      def breadcrumb_template
+        render Components::Items::Breadcrumb.new(@item) { "Move" }
       end
 
-      def navigation_key
-        "Items"
+      def view_template
+        render Form.new(@movement, containers: @containers)
       end
+    end
 
-      def assign_attributes
-        resource.move = @account.move
-        resource.user = current_user
-        resource.account = parent_resource.account
-        resource.origin = parent_resource
-        resource.destination ||= parent_resource.parent
+    def create
+      if save Form.new(@movement, containers: @containers)
+        redirect_to @movement, notice: "Moving label created"
+      else
+        unprocessable New
       end
-
-    private
-      def redirect_to_existing_movement
-        redirect_to @item.movement if @item.movement
-      end
+    end
   end
 end

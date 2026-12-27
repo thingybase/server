@@ -62,10 +62,6 @@ class Item < ApplicationRecord
     self.icon_key = value
   end
 
-  def find_or_create_label(text: name)
-    label || create_label!(user: user, account: account, text: text)
-  end
-
   def label
     @label ||= Label.new item: self
   end
@@ -81,6 +77,19 @@ class Item < ApplicationRecord
   def self.container_then_item
     order("container DESC, name ASC")
   end
+
+  # IDs and names with the path to each item, like "Garage / Shelf / Box", to pick from.
+  def self.path_options
+    path_options_for(hash_tree).sort_by(&:last)
+  end
+
+  def self.path_options_for(tree, path = [])
+    tree.flat_map do |item, children|
+      names = [ *path, item.name ]
+      [ [ item.id, names.join(" / ") ], *path_options_for(children, names) ]
+    end
+  end
+  private_class_method :path_options_for
 
   private
     def update_counters

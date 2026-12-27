@@ -56,6 +56,8 @@ class ItemCopy < ApplicationModel
     item.dup.tap do |i|
       # Nil fields that need to remain unique and be auto-generated.
       i.id = i.uuid = nil
+      # What's inside of a container isn't copied.
+      i.items_count = i.containers_count = 0
     end
   end
 end

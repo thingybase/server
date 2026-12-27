@@ -14,14 +14,11 @@ Rails.application.routes.draw do
   end
 
   nopassword EmailAuthenticationsController
-  with_options to: "labels#scan", uuid: UuidField::GUID_REGEXP do |legacy_scan|
-    # Labels printed before June 20, 2020 point to this route. When you decide to use `uuid` as the resource
-    # key, instead of `id`, you will create a conflict where this route should redirect to the item for older
-    # labels. Those older users would have to have a `/labels/:guid/show` link so they don't get redirected
-    # when they want to edit to label.
-    legacy_scan.get 'labels/:uuid'
-    # Labels printer after June 20, 2020 get this link to avoid the conflict stated above.
-    legacy_scan.get 'labels/:uuid/scan'
+  # QR codes on labels go here, so these have to work forever. Labels printed before June 20, 2020
+  # have the first URL, and ones printed after have the second.
+  with_options to: "labels/scans#show", label_id: UuidField::GUID_REGEXP do
+    get "labels/:label_id"
+    get "labels/:label_id/scan"
   end
 
   resources :items, only: %i[show edit update destroy] do
@@ -30,7 +27,6 @@ Rails.application.routes.draw do
       create :children
       list :templates, path: "children/templates"
       list :ancestors
-      create :labels
       create :copies
       create :batches
       create :movement
@@ -61,17 +57,10 @@ Rails.application.routes.draw do
 
   batch_resources :labels, only: :show
   resources :labels, only: :show do
-    member do
-      get :scan
-    end
     nest do
-      resource :standard
-      resource :jumbo
-      resource :code
+      show :scan, :standard, :jumbo, :code
     end
   end
-
-
 
   resources :accounts, except: :create do
     nest :payment

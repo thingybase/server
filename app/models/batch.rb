@@ -1,63 +1,20 @@
+# Items picked from `scope` to do something with all at once.
 class Batch < ApplicationModel
-  attr_accessor :action, :user, :account, :scope
-  attr_writer :account_id, :items_attributes
+  attr_accessor :action, :user, :account, :scope, :uids
 
-  validate :items_selected
+  validates :action, inclusion: %w[label delete]
+  validate :items_are_selected
 
-  def items
-    model_selections(item_scope, selected_items_uids).to_a
-  end
+  def items = scope
 
-  def selected_items_uids
-    selected_attributes(@items_attributes)
-  end
+  def selected?(item) = Array(uids).include?(item.uid)
 
-  def selected_items
-    items.select(&:selected)
-  end
+  def selected_items = items.select { selected?(it) }
 
-  def selected_items_models
-    selected_items.map(&:model)
-  end
-
-  def selected_selections
-    selected_items
-  end
-
-  def selected_models
-    selected_selections.map(&:model)
-  end
-
-  def item_scope
-    scope.container_then_item
-  end
-
-  def account_id
-    account&.id
-  end
-
-  def save
-    valid?
-  end
+  def delete? = action == "delete"
 
   private
-    def items_selected
-      errors[:base] << "No items are selected" if selected_selections.empty?
-    end
-
-    def model_selections(scope, selected_uids)
-      Enumerator.new do |y|
-        scope.each do |model|
-          selected = selected_uids.include? model.uid.to_s
-          y << Selection.new(model: model, selected: selected)
-        end
-      end
-    end
-
-    def selected_attributes(attributes)
-      return [] if attributes.nil?
-      attributes.map do |_, attrs|
-        attrs.fetch("uid") unless attrs.fetch("selected", "0").to_i.zero?
-      end.compact
+    def items_are_selected
+      errors.add(:base, "No items are selected") if selected_items.empty?
     end
 end
