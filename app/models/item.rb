@@ -29,7 +29,7 @@ class Item < ApplicationRecord
     dependent: :destroy,
     foreign_key: :origin_id
 
-  has_one :loanable_item
+  has_one :loanable_item, dependent: :destroy
 
   validates :name, presence: true
   validates :account, presence: true

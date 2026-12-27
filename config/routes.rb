@@ -38,7 +38,7 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :loanable_items
+  resources :loanable_items, only: %i[show destroy]
 
   resources :members, only: %i[show destroy]
 
@@ -65,12 +65,12 @@ Rails.application.routes.draw do
   resources :accounts, except: :create do
     nest :payment
     nest :move
+    nest :loanable_list
     nest :items
     nest do
       show :search
       resources :people, only: %i[index new]
       create :invitations
-      create :loanable_list
       create :member_requests
       namespace :items do
         create :batches
@@ -107,17 +107,19 @@ Rails.application.routes.draw do
   list :icons
 
   resources :loanable_lists, only: %i[show edit destroy update] do
-    scope module: :loanable_lists do
-      resources :items, only: %i[index new create], controller: "loanable_items"
-      resources :members, only: %i[index new create], controller: "loanable_list_members"
-      resources :member_request, only: %i[index new create], controller: "loanable_list_member_requests"
-      # resource :items_builder, only: %i[new create], controller: "loanable_items"
+    nest do
+      resources :items, only: :new, controller: "loanable_items"
+      resources :members, only: %i[index new], controller: "loanable_list_members"
+      # Has a different name because `resources :loanable_list_member_requests` has the obvious one.
+      create :member_request, controller: "loanable_list_member_requests", as: :access_request
     end
   end
 
+  resources :loanable_list_members, only: :destroy
+
   resources :loanable_list_member_requests, only: :show do
-    scope module: :loanable_list_member_requests do
-      resource :review, only: [:new, :create]
+    nest do
+      create :review
     end
   end
 

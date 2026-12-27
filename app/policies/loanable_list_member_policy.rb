@@ -23,4 +23,10 @@ class LoanableListMemberPolicy < BaseAccountOwnerPolicy
   def index?
     is_account_member?
   end
+
+  class Scope < Scope
+    def resolve
+      scope.where(loanable_list: LoanableList.where(account_id: accounts_scope))
+    end
+  end
 end

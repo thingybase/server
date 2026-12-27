@@ -58,16 +58,8 @@ module Accounts
           p { "Share the invitation link so people can request to join the account. We'll send you an email when they make the request and you can decide whether or not you want to add them to the account." }
         end
 
-        div(class: "flex flex-col gap-2") do
-          label(for: "invitation_link", class: "text-lg font-bold") { "Invitation link" }
-          render Components::Stimulus::Clipboard.new do |clipboard|
-            div(class: "join w-full") do
-              clipboard.input(type: "text", id: "invitation_link", class: "input input-bordered w-full join-item", readonly: true, value: join_url)
-              clipboard.button(class: "btn btn-primary join-item") { "Copy link" }
-            end
-          end
-          p(class: "text-sm opacity-75") { "People can only request to join your account from the invitation link. If their request is approved they can access the account." }
-        end
+        render Components::InvitationLink.new(join_url,
+          hint: "People can only request to join your account from the invitation link. If their request is approved they can access the account.")
 
         render Components::CopyEmailTemplate.new(data: email_template)
       end

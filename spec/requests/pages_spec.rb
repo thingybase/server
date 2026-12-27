@@ -8,12 +8,6 @@ RSpec.describe "Pages", type: :request do
   # Routes to pages that never worked. They're deleted as their controllers are ported.
   BROKEN = %w[
     email_authentications#edit
-    loanable_items#edit
-    loanable_items#index
-    loanable_items#new
-    loanable_lists/loanable_items#index
-    loanable_lists/loanable_list_member_requests#index
-    loanable_lists/loanable_list_members#new
   ].freeze
 
   # Pages that only make sense coming back from another service.

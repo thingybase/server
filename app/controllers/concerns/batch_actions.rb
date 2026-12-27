@@ -63,5 +63,7 @@ module BatchActions
       items.each { authorize it, :destroy? }
       Item.transaction { items.each(&:destroy!) }
       redirect_to deleted_url, notice: "Deleted #{pluralize items.size, "thing"}"
+    rescue ActiveRecord::InvalidForeignKey
+      redirect_to deleted_url, alert: "Something is being moved into one of those, so it can't be deleted yet. Nothing was deleted."
     end
 end

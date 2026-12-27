@@ -1,20 +1,96 @@
-class LoanableListsController < Oxidizer::ResourcesController
-  include AccountLayout
-
-  def self.resource
-    LoanableList
+class LoanableListsController < AccountController
+  before_action do
+    @loanable_list = LoanableList.find_resource(params[:id])
+    @account = @loanable_list.account
+    authorize @loanable_list
   end
 
-  protected
-    def permitted_params
-      [:name]
+  class Show < Views::Dashboard
+    register_value_helper :policy
+
+    attr_accessor :loanable_list, :loanable_items
+
+    def title = @loanable_list.name
+    def subtitle = "Stuff that you can loan to your friends, family, and people you trust"
+    def icon = "heart"
+    def navigation_key = "Borrowing"
+
+    def action_template
+      LinkButton(new_loanable_list_item_path(@loanable_list), :primary) { "+ Add items people can borrow" }
+      LinkButton(loanable_list_members_path(@loanable_list)) { "Manage sharing" }
+      edit(@loanable_list, class: "btn") { "Edit" } if policy(@loanable_list).edit?
+      delete(@loanable_list, confirm: "Delete this list and stop sharing it? Your items won't be deleted.", class: "btn btn-outline") { "Delete" } if policy(@loanable_list).destroy?
     end
 
-    def navigation_key
-      "Borrowing"
+    def view_template
+      if @loanable_items.empty?
+        p { "Pick items that you're willing to loan, then share this list with your friends and family." }
+      else
+        div do
+          @loanable_items.each do |loanable|
+            render Components::List::Card.new(loanable.name, loanable, icon: loanable.item.icon) do |card|
+              card.detail do
+                plain "Added "
+                local_time_ago loanable.created_at
+              end
+            end
+          end
+        end
+      end
     end
+  end
 
-    def destroy_redirect_url
-      @account
+  # What people the list is shared with see. They don't have access to the account.
+  class Guest < Views::Focused
+    attr_accessor :account, :loanable_list, :loanable_items
+
+    def title = @loanable_list.name
+    def subtitle = "Stuff you can ask #{@account.user.name} to borrow"
+    def icon = "heart"
+
+    def view_template
+      if @loanable_items.empty?
+        p { "There's nothing to borrow right now." }
+      else
+        div { @loanable_items.each { render Components::List::Card.new(it.name, icon: it.item.icon) } }
+      end
     end
+  end
+
+  class Form < DataForm
+    def view_template
+      TextField :name
+      Submit { "Save changes" }
+    end
+  end
+
+  class Edit < Views::Dashboard
+    attr_accessor :loanable_list
+
+    def title = "Edit borrowing list"
+    def icon = "heart"
+    def navigation_key = "Borrowing"
+
+    def view_template
+      render Form.new(@loanable_list)
+    end
+  end
+
+  def show
+    @loanable_items = @loanable_list.loanable_items.includes(:item)
+    render component(policy(@account).show? ? Show : Guest)
+  end
+
+  def update
+    if save Form.new(@loanable_list)
+      redirect_to @loanable_list, notice: "Borrowing list updated"
+    else
+      unprocessable Edit
+    end
+  end
+
+  def destroy
+    @loanable_list.destroy
+    redirect_to @account, notice: "Borrowing list deleted"
+  end
 end
