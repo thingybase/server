@@ -1,28 +1,25 @@
 module LoanableLists
-  class LoanableItemsController < Oxidizer::NestedResourcesController
-    include AccountLayout
+  # Explains how to put items on the list, which happens from each item's page.
+  class LoanableItemsController < BaseController
+    class New < View
+      def breadcrumb_template = crumbs("Add items")
 
-    protected
-      def self.resource
-        LoanableItem
-      end
+      def view_template
+        div(class: "prose") do
+          p { "To add items to the borrowing list:" }
 
-      def self.parent_resource
-        LoanableList
-      end
+          ol do
+            li do
+              plain "Go to "
+              a(href: account_items_path(@account)) { "Items" }
+            end
+            li { "Find the item you'd like to loan" }
+            li { "Select “More...” from the item's page, then “Loan”" }
+          end
+        end
 
-      def navigation_key
-        "Borrowing"
+        div { LinkButton(account_items_path(@account), :primary) { "Go to items →" } }
       end
-
-      def assign_attributes
-        @loanable_item.user = current_user
-        @loanable_item.account = @account
-        @loanable_item.loanable_list ||= @loanable_list
-      end
-
-      def permitted_params
-        [:item_id]
-      end
+    end
   end
 end

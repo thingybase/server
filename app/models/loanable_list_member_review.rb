@@ -21,7 +21,7 @@ class LoanableListMemberReview < ApplicationModel
   private
     def transition_state
       LoanableList.transaction do
-        loanable_list_member = loanable_list.members.create!(user: user) if create_member?
+        self.loanable_list_member = loanable_list.members.create!(user: user) if create_member?
         loanable_list_member_request.destroy
       end
     end

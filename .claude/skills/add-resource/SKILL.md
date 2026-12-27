@@ -1,6 +1,6 @@
 ---
 name: add-resource
-description: Add a complete new resource to Thingybase — migration, model, factory, Pundit policy, Oxidizer controller with inline Phlex views, routes, and specs
+description: Add a complete new resource to Thingybase — migration, model, factory, Pundit policy, controller with inline Phlex views, routes, and specs
 argument-hint: [resource-name]
 allowed-tools: Read, Grep, Glob, Edit, Write, Bash, AskUserQuestion
 ---
@@ -29,11 +29,11 @@ Add a resource called `$ARGUMENTS`, end to end. This is the full checklist; the 
 
 4. **Policy** — `app/policies/<name>_policy.rb` inheriting from `BaseAccountMemberPolicy` (default), `BaseAccountOwnerPolicy`, or another base. Every policy needs a spec in `spec/policies/` using pundit-matchers. Authorization bugs are the worst bugs in this app — do not skip the spec.
 
-5. **Controller** — follow the `resource-controllers` skill: `Oxidizer::ResourcesController` + `AccountLayout` + `Superview::Actions`, with `Show`/`Edit`/`Form` nested inside the controller file. `app/controllers/items_controller.rb` is the reference.
+5. **Controller** — follow the `resource-controllers` skill: `AccountController` with `Show`/`Edit`/`Form` nested inside the controller file. `app/controllers/items_controller.rb` is the reference.
 
-6. **Routes** — Oxidizer DSL style (`nest`, `create`, `list`), nested under `accounts` when account-scoped. New verbs are nested resources, never custom member actions.
+6. **Routes** — Restomatic helpers (`nest`, `create`, `edit`, `show`, `index`), nested under `accounts` when account-scoped. New verbs are nested resources, never custom member actions.
 
-7. **Specs** — model spec (shoulda-matchers for associations/validations) + policy spec. One assertion per spec.
+7. **Specs** — model spec (shoulda-matchers for associations/validations) + policy spec + request spec (happy path and denials). One assertion per spec.
 
 8. **Plan gating (if requested)** — gate through Superfeature / `current_plan`, following an existing gated feature. Don't write ad-hoc plan conditionals.
 
@@ -42,4 +42,4 @@ Add a resource called `$ARGUMENTS`, end to end. This is the full checklist; the 
 - `bin/rails db:migrate && bin/rails db:migrate:status` — migration is clean
 - `bin/rails routes | grep <name>` — routes exist
 - `bin/rails runner "puts <Name>.new.inspect"` — model loads
-- `bin/rspec spec/models/<name>_spec.rb spec/policies/<name>_policy_spec.rb` — green
+- `bin/rspec spec/models/<name>_spec.rb spec/policies/<name>_policy_spec.rb spec/requests` — green

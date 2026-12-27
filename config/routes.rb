@@ -24,11 +24,11 @@ Rails.application.routes.draw do
   resources :items, only: %i[show edit update destroy] do
     nest do
       show :search
-      create :children
-      list :templates, path: "children/templates"
-      list :ancestors
-      create :copies
-      create :batches
+      resources :children, only: %i[new create]
+      index :templates, path: "children/templates"
+      index :ancestors
+      resources :copies, only: %i[new create]
+      resources :batches, only: %i[new create]
       create :movement
       create :loanable, controller: "loanable_items"
       edit :icon
@@ -38,7 +38,7 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :loanable_items
+  resources :loanable_items, only: %i[show destroy]
 
   resources :members, only: %i[show destroy]
 
@@ -65,18 +65,18 @@ Rails.application.routes.draw do
   resources :accounts, except: :create do
     nest :payment
     nest :move
+    nest :loanable_list
     nest :items
     nest do
       show :search
       resources :people, only: %i[index new]
-      create :invitations
-      create :loanable_list
-      create :member_requests
+      resources :invitations, only: %i[new create]
+      resources :member_requests, only: %i[new create]
       namespace :items do
-        create :batches
-        list :templates
+        resources :batches, only: %i[new create]
+        index :templates
         namespace :templates do
-          create :containers, :items, :perishables, :rooms
+          resources :containers, :items, :perishables, :rooms, only: %i[new create]
         end
       end
     end
@@ -104,20 +104,22 @@ Rails.application.routes.draw do
     end
   end
 
-  list :icons
+  index :icons
 
   resources :loanable_lists, only: %i[show edit destroy update] do
-    scope module: :loanable_lists do
-      resources :items, only: %i[index new create], controller: "loanable_items"
-      resources :members, only: %i[index new create], controller: "loanable_list_members"
-      resources :member_request, only: %i[index new create], controller: "loanable_list_member_requests"
-      # resource :items_builder, only: %i[new create], controller: "loanable_items"
+    nest do
+      resources :items, only: :new, controller: "loanable_items"
+      resources :members, only: %i[index new], controller: "loanable_list_members"
+      # Has a different name because `resources :loanable_list_member_requests` has the obvious one.
+      create :member_request, controller: "loanable_list_member_requests", as: :access_request
     end
   end
 
+  resources :loanable_list_members, only: :destroy
+
   resources :loanable_list_member_requests, only: :show do
-    scope module: :loanable_list_member_requests do
-      resource :review, only: [:new, :create]
+    nest do
+      create :review
     end
   end
 

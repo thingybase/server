@@ -21,11 +21,11 @@ module Authentication
     end
 
     def deny_any_format
-      render :unauthorized, layout: "application", status: :unauthorized, formats: :html
+      render_error Views::Errors::Unauthorized.new, status: :unauthorized
     end
 
     def deny_opengraph_format
-      render :unauthorized, layout: "application"
+      render Views::Errors::Unauthorized::Preview.new, layout: false
     end
 
   private

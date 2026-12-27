@@ -156,6 +156,8 @@ class ItemsController < AccountController
   def destroy
     @item.destroy
     redirect_to @item.parent || account_items_url(@account), notice: "Item deleted"
+  rescue ActiveRecord::InvalidForeignKey
+    redirect_to @item, alert: "Something is being moved here, so it can't be deleted yet. Nothing was deleted."
   end
 
   private

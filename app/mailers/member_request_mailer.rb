@@ -1,12 +1,13 @@
 class MemberRequestMailer < ApplicationMailer
   def account_request_email(request)
-    @member_request = request
-    mail(to: @member_request.account.user.email, subject: "#{@member_request.user.name} requests to join your account")
+    mail_view Views::MemberRequestMailer::Request.new(request),
+      to: request.account.user.email,
+      subject: "#{request.user.name} requests to join your account"
   end
 
   def account_approval_email(member, approver)
-    @member = member
-    @approver = approver
-    mail(to: @member.user.email, subject: "You have been approved to join the #{@member.account.name} Thingybase account")
+    mail_view Views::MemberRequestMailer::Approval.new(member, approver),
+      to: member.user.email,
+      subject: "You have been approved to join the #{member.account.name} Thingybase account"
   end
 end

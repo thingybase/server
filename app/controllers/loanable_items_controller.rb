@@ -1,19 +1,50 @@
-class LoanableItemsController < Oxidizer::ResourcesController
-  include AccountLayout
-  def self.resource
-    LoanableItem
+# Items on a borrowing list.
+class LoanableItemsController < AccountController
+  before_action do
+    @loanable_item = LoanableItem.find_resource(params[:id])
+    @account = @loanable_item.account
+    authorize @loanable_item
   end
 
-  protected
-    def navigation_key
-      "Borrowing"
+  class Show < Views::Dashboard
+    register_value_helper :policy
+
+    attr_accessor :loanable_item
+
+    def title = @loanable_item.name
+    def icon = @loanable_item.item.icon
+    def navigation_key = "Borrowing"
+
+    def breadcrumb_template
+      Breadcrumb do |it|
+        it.crumb { show(@account, :name) }
+        it.crumb { show(@loanable_item.loanable_list, :name) }
+        it.crumb { @loanable_item.name }
+      end
     end
 
-    def destroy_redirect_url
-      @loanable_item.loanable_list
+    def action_template
+      LinkButton(item_path(@loanable_item.item)) { "View item" }
+      delete(@loanable_item, confirm: "Remove this from the borrowing list? The item won't be deleted.", class: "btn btn-outline") { "Remove from borrowing list" } if policy(@loanable_item).destroy?
     end
 
-    def destroy_notice
-      "Removed from borrowing list"
+    def view_template
+      p do
+        plain "#{@loanable_item.user.name} made #{@loanable_item.name} available to be borrowed "
+        local_time_ago @loanable_item.created_at
+      end
     end
+  end
+
+  def show
+    # People that the list is shared with only see the list.
+    return redirect_to @loanable_item.loanable_list unless policy(@account).show?
+
+    render component
+  end
+
+  def destroy
+    @loanable_item.destroy
+    redirect_to @loanable_item.loanable_list, notice: "Removed from borrowing list"
+  end
 end

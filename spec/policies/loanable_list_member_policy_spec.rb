@@ -62,4 +62,16 @@ describe LoanableListMemberPolicy do
     it { is_expected.to forbid_action(:index) }
     it { is_expected.to forbid_action(:new) }
   end
+
+  context "with a list's member" do
+    let(:record) { create(:loanable_list_member) }
+
+    it "lets the account's owner remove them" do
+      expect(described_class.new(record.loanable_list.account.user, record)).to permit_action(:destroy)
+    end
+
+    it "doesn't let anybody else remove them" do
+      expect(described_class.new(create(:user), record)).to forbid_action(:destroy)
+    end
+  end
 end

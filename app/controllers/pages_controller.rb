@@ -1,10 +1,14 @@
+# Serves the content in `app/content/pages`. Each page's `layout` is a view in `Views::Pages`.
 class PagesController < Sitepress::SiteController
-  skip_security!
-  before_action :assign_title, only: :show
-  layout "page"
+  DEFAULT_LAYOUT = "page"
 
-  private
-    def assign_title
-      # @page_title = requested_resource.data.fetch("title")
+  skip_security!
+  layout false
+
+  protected
+    def render_resource_with_handler(resource)
+      body = render_to_string(resource, layout: false)
+      layout = Views::Pages.const_get(resource.data.fetch("layout", DEFAULT_LAYOUT).camelize)
+      render layout.new(resource, body:), layout: false
     end
 end

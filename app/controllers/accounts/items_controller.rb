@@ -47,7 +47,7 @@ module Accounts
     def index
       respond_to do |format|
         format.html { render component }
-        format.csv { render :index }
+        format.csv { send_data spreadsheet, filename: "items.csv", type: "text/csv" }
       end
     end
 
@@ -68,6 +68,15 @@ module Accounts
     end
 
     private
+      def spreadsheet
+        CSV.generate do |csv|
+          csv << [ "Name", "URL", "Container", "Created at", "Updated at", "Expires at" ]
+          @items.includes(:parent).each do |item|
+            csv << [ item.name, item_url(item), item.parent&.name || @account.name, item.created_at, item.updated_at, item.expires_at ]
+          end
+        end
+      end
+
       # Tracked by `ResourceAnalytics`.
       def resource = @item
   end

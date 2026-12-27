@@ -13,7 +13,7 @@ redesign it as a server-rendered resource first.
 
 ## Page anatomy
 
-Every account-scoped page is a Phlex view inheriting `AccountLayout::Component`,
+Every account-scoped page is a Phlex view inheriting `Views::Dashboard`,
 which lays out (in order):
 
 1. **Title block** — `Components::PageTitle`, fed by the view's
@@ -24,9 +24,8 @@ which lays out (in order):
    `section.flex.flex-col.gap-4.p-4.md:gap-8.md:p-8`. The layout owns
    spacing; don't add page-level margins inside `view_template`.
 
-The `subtitle` is almost always a breadcrumb trail via the `Breadcrumb`
-helper (`Components::Breadcrumb`), walking the item's `ancestors` — see
-`ItemsController::Show#subtitle`.
+Breadcrumbs go above the title in `breadcrumb_template`. `Components::Items::Breadcrumb`
+walks from the account down to an item.
 
 ## Buttons and actions
 
@@ -58,7 +57,7 @@ Submit { "Save" }
 ```
 
 Hints render as muted labels (`label-text opacity-75`) below the field.
-Select collections must be policy-scoped (`helpers.account_policy_scope(...)`).
+Select collections must be policy-scoped (`account_containers.path_options`).
 
 ## Displaying records and lists
 
@@ -69,7 +68,7 @@ Select collections must be policy-scoped (`helpers.account_policy_scope(...)`).
   `List::ItemCard`/`Card` cards); `EmptyList` for
   the zero state — never an unstyled "no results" string.
 - **Search**: `SearchField.new(placeholder: "Search #{name}", url:)`
-  rendered from the view's `search_template`.
+  in the sidebar and on search pages.
 - **Stats**: `Components::Stats` for numeric summaries; `Tab` for
   tabbed sections; `Card` / `TitleCard` for boxed content.
 
@@ -85,11 +84,12 @@ inline a recolored SVG or drop emoji in as icons. Items pick icons by
 
 ## Layouts beyond the account app
 
-- `AccountLayout` picks the account layout when `@account` is persisted,
-  otherwise the plain `application` layout.
-- `focused` layout for single-task flows (login codes, invitations) — no
-  account chrome.
-- Mailer templates are ERB and stay simple.
+- `Views::Focused` for one job outside of an account, like picking an account or
+  answering an invitation. It has the header, but no sidebar.
+- `Views::Confirmation` for signing in.
+- `Views::App` for public pages, with the header and footer.
+- `Views::Pages::*` for content in `app/content/pages`. A page's `layout` picks one.
+- Emails are plain Phlex views, wrapped by `layouts/mailer`.
 
 ## Voice and copy
 
