@@ -8,11 +8,11 @@ class HomePlan < ApplicationPlan
   end
 
   def magic_labels
-    enabled
+    enable
   end
 
   def custom_fields
-    enabled
+    enable
   end
 
   def downgrade

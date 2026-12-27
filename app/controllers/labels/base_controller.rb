@@ -48,8 +48,8 @@ module Labels
           send_data prawn_document.render, disposition: "inline", type: "application/pdf"
         end
         format.png do
-          prawn_png do |path|
-            send_file path, disposition: "inline", type: "image/png"
+          prawn_png do |png|
+            send_data png, disposition: "inline", type: "image/png"
           end
         end
       end

@@ -1,4 +1,4 @@
-class ApplicationPlan < Featureomatic::Plan
+class ApplicationPlan < Superfeature::Plan
   attr_reader :account, :iap
 
   def initialize(account:, iap: false)
@@ -7,11 +7,18 @@ class ApplicationPlan < Featureomatic::Plan
   end
 
   def pricing
-    disabled if iap
+    disable if iap
   end
 
   def global_navigation
-    disabled if iap
+    disable if iap
+  end
+
+  # Plans that can be moved up or down from override these.
+  def upgrade
+  end
+
+  def downgrade
   end
 
   protected

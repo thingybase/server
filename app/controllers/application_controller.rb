@@ -1,5 +1,5 @@
 class ApplicationController < ActionController::Base
-  include Featureomatic::Authorization
+  include Superfeature::Authorization
   include Authentication
   include Pundit::Authorization
 

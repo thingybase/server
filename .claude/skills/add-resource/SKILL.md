@@ -16,7 +16,7 @@ Add a resource called `$ARGUMENTS`, end to end. This is the full checklist; the 
    - Account-scoped (`belongs_to :account`) or user-scoped?
    - Who may act: any account member, only the owner, or something custom?
    - Which actions it needs (full CRUD or a subset)
-   - Whether it should be plan-gated (Featureomatic)
+   - Whether it should be plan-gated (Superfeature)
 
 2. **Migration + model**
    - `bin/rails generate migration Create<Names> ...` — include `account:references` and `user:references` for account resources.
@@ -35,7 +35,7 @@ Add a resource called `$ARGUMENTS`, end to end. This is the full checklist; the 
 
 7. **Specs** — model spec (shoulda-matchers for associations/validations) + policy spec. One assertion per spec.
 
-8. **Plan gating (if requested)** — gate through Featureomatic / `current_plan`, following an existing gated feature. Don't write ad-hoc plan conditionals.
+8. **Plan gating (if requested)** — gate through Superfeature / `current_plan`, following an existing gated feature. Don't write ad-hoc plan conditionals.
 
 ## Verification
 

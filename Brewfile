@@ -1,5 +1,5 @@
 tap "stripe/stripe-cli"
 
-brew "imagemagick"
+brew "ghostscript"
 brew "stripe"
 brew "postgresql"
