@@ -15,8 +15,14 @@ class Movement < ApplicationRecord
       message: "has already been packed" }
 
   validate :destination_is_container
+  validate :items_are_in_account
 
   private
+    def items_are_in_account
+      errors.add :origin, "must be in the same account" if origin_id_changed? && origin && origin.account != account
+      errors.add :destination, "must be in the same account" if destination_id_changed? && destination && destination.account != account
+    end
+
     def destination_is_container
       return if destination.nil? or destination&.container?
       errors.add :destination, "must be a container"

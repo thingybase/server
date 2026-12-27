@@ -25,6 +25,13 @@ RSpec.describe ItemCopy, type: :model do
         end
       end
     end
+    describe "copying a container" do
+      let(:item) { create(:item, container: true).tap { create(:item, account: _1.account, user: _1.user, parent: _1) }.reload }
+
+      it "starts out empty" do
+        expect(item_copier.copies.first.reload.items_count).to eq(0)
+      end
+    end
     describe "#all" do
       subject { item_copier.all }
       it { is_expected.to include(item) }

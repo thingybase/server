@@ -71,7 +71,7 @@ class LabelGenerator
 
     LabelGenerator.new(layout: label_layout).tap do |generator|
       Array(resources).each do |r|
-        generator.add_label text: r.text, url: Rails.application.routes.url_helpers.scan_label_url(r) do |label|
+        generator.add_label text: r.text, url: Rails.application.routes.url_helpers.label_scan_url(r) do |label|
           date = if r.item&.expires_at
             "Expires #{r.item.expires_at.to_date}"
           elsif r.item

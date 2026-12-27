@@ -1,4 +1,6 @@
 class Components::SearchField < Components::Base
+  include Phlex::Rails::Helpers::Request
+
   def initialize(url: nil, autofocus: nil, value: nil, button: "Search", placeholder: "Search")
     @url = url
     @value = value
@@ -7,7 +9,7 @@ class Components::SearchField < Components::Base
   end
 
   def before_template
-    @value ||= helpers.request.params[:search]
+    @value ||= request.params[:search]
   end
 
   def view_template

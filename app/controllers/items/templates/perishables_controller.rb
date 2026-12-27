@@ -1,58 +1,27 @@
 module Items::Templates
   class PerishablesController < BaseController
-    protected
-      def icons
-        Icon.all keys: %w[
-          tag
-          potted-plant
-          sack-of-flour
-          eggs
-          tomato
-          olive-oil
-          champagne-bottle
-          steak
-          cheese
-          cherry
-          coffee-cup
-          carrot
-          lettuce
-          strawberry
-          banana
-          tree-deciduous
-          veggie-and-bottle
-          chicken-leg
-          aerosol-spray-can
-          wine-bottle
-          beer-bottle
-          sprout
-          radish
-          wheat-beer-glass
-          wine-glass
-          oak-leaf
-          milk-pitcher
-          paint-brush
-          toothpaste-tube
-          deer
-          closed-cardboard-box
-          open-full-cardboard-box
-          open-cardboard-box
-          mailer
-          natural-food
-          orchid-flower
-          toaster
-          screw-top-jar
-          paint-bucket
-          milk-bottle
-          milk-carton
-          fish
-        ]
+    class New < BaseController::New
+      def title = "Add perishable item"
+    end
+
+    class Form < BaseController::Form
+      ICONS = %w[
+        tag potted-plant sack-of-flour eggs tomato olive-oil
+        champagne-bottle steak cheese cherry coffee-cup carrot
+        lettuce strawberry banana tree-deciduous veggie-and-bottle chicken-leg
+        aerosol-spray-can wine-bottle beer-bottle sprout radish wheat-beer-glass
+        wine-glass oak-leaf milk-pitcher paint-brush toothpaste-tube deer
+        closed-cardboard-box open-full-cardboard-box open-cardboard-box mailer natural-food orchid-flower
+        toaster screw-top-jar paint-bucket milk-bottle milk-carton fish
+      ].freeze
+
+      def name_template
+        super
+        TextField :expires_at, hint: %(Dates like "6 months from now", "next week", "Feb 2021" all work)
       end
+    end
 
     private
-      def assign_item_attributes
-        @item.container = false
-        @item.icon_key ||= "tag"
-        @item.expires_at ||= "6 months from now"
-      end
+      def defaults = { icon_key: "tag", expires_at: "6 months from now" }
   end
 end

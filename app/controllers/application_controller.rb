@@ -15,11 +15,11 @@ class ApplicationController < ActionController::Base
     def request_forbidden(exception)
       @permission = humanized_permission exception.query
       @forbidden_resource = exception.record
-      render "forbidden", layout: "application", status: :forbidden
+      render "forbidden", layout: "application", formats: :html, status: :forbidden
     end
 
     def request_not_found
-      render "not_found", layout: "application", status: :not_found
+      render "not_found", layout: "application", formats: :html, status: :not_found
     end
 
     def current_plan

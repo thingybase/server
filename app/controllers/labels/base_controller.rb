@@ -1,75 +1,39 @@
 module Labels
-  class BaseController < Oxidizer::NestedWeakResourceController
-    include AccountLayout
-    include LabelsHelper
+  # Base for the kinds of labels that can be printed for an item.
+  class BaseController < AccountController
     include PreviewablePdf
 
-    include Superview::Actions
+    before_action do
+      @label = Label.find_resource(params[:label_id])
+      @account = @label.account
+      authorize @label
+    end
 
-    class Show < AccountLayout::Component
-      attr_writer :label
+    class Show < Views::Dashboard
+      include Phlex::Rails::Helpers::URLFor
+
+      attr_accessor :label
 
       def title = @label.text
       def icon = @label.icon
-      def subtitle
-        Breadcrumb do |it|
-          it.crumb { show(@account, :name) }
-          @label.item.ancestors.each do |item|
-            it.crumb { show(item, :name) }
-          end
-          it.crumb { show(@label.item, :name) }
-          it.crumb { "Label" }
-        end
-      end
 
-      def view_template
-        div class: "w-full flex flex-col gap-8" do
-          Tab class: "tabs-boxed" do |it|
-            it.tab(label_standard_path(@label)) { "Standard" }
-            it.tab(label_jumbo_path(@label)) { "Jumbo" }
-            it.tab(label_code_path(@label)) { "Handwritten" }
-          end
-
-          div(class: "bg-neutral-500 w-fit p-8 rounded w-full min-h-96") do
-            img(src: url_for(format: :png), class: "mx-auto")
-          end
-        end
+      def breadcrumb_template
+        render Components::Items::Breadcrumb.new(@label.item) { "Label" }
       end
 
       def action_template
         LinkButton(url_for(format: :pdf), :primary) { "Print" }
       end
-    end
 
-    def show
-      respond_to do |format|
-        format.html { render phlex, layout: false }
-        format.pdf do
-          send_data prawn_document.render, disposition: "inline", type: "application/pdf"
+      def view_template
+        Tab class: "tabs-box" do |it|
+          it.tab(label_standard_path(@label)) { "Standard" }
+          it.tab(label_jumbo_path(@label)) { "Jumbo" }
+          it.tab(label_code_path(@label)) { "Handwritten" }
         end
-        format.png do
-          prawn_png do |png|
-            send_data png, disposition: "inline", type: "image/png"
-          end
-        end
+
+        render Components::LabelPreview.new(url_for(format: :png), alt: "Label for #{@label.text}")
       end
     end
-
-    def phlex
-      super.tap do |view|
-        view.account = @account
-        view.user = current_user
-      end
-    end
-
-    protected
-      def uids
-        params.fetch(:ids).split(",")
-      end
-
-      def navigation_key
-        "Items"
-      end
   end
 end
-# Path: app/controllers/labels/standard_controller.rb

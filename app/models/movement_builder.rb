@@ -4,7 +4,7 @@ class MovementBuilder < ApplicationModel
   ITEM_ICON = "closed-cardboard-box".freeze
 
   attr_accessor :name
-  validates :name, presence: :true
+  validate :item_and_movement_are_valid
 
   delegate :account, :account=,
       :user, :user=,
@@ -13,15 +13,9 @@ class MovementBuilder < ApplicationModel
       :destination_id, :destination_id=,
     to: :movement
 
+  # Saves the item too, because the movement's `origin` is a new record.
   def save
-    return if invalid?
-
-    self.class.transaction do
-      item = build_item
-      item.save!
-      movement.origin = item
-      movement.save!
-    end
+    valid? && movement.save
   end
 
   def movement
@@ -33,12 +27,17 @@ class MovementBuilder < ApplicationModel
   end
 
   private
+    def item_and_movement_are_valid
+      movement.origin = build_item
+      [ movement.origin, movement ].each { errors.merge!(it.errors) if it.invalid? }
+    end
+
     def build_item
       Item.new(name: name, parent: parent, account: account, user: user, icon: ITEM_ICON)
     end
 
     # Default container, configured by the Move#container method.
     def parent
-      move.new_item_container
+      move.new_item_container if move.new_item_container&.container?
     end
 end

@@ -1,43 +1,48 @@
 module Items
-  class CopiesController < Oxidizer::NestedResourcesController
-    DEFAULT_NUMBER_OF_COPIES = 1
-
-    include AccountLayout
+  class CopiesController < BaseController
     include ActionView::Helpers::TextHelper
 
-    def self.resource
-      ItemCopy
+    before_action do
+      @item_copy = ItemCopy.new(item: @item, number_of_copies: 1)
+      @item_copy.user = current_user
+      authorize @item_copy
     end
 
-    protected
-      def find_account
-        parent_resource.account
+    class Form < DataForm
+      def view_template
+        TextField :number_of_copies, type: :number
+        Submit { "Create copies" }
+      end
+    end
+
+    class New < Views::Dashboard
+      attr_accessor :item, :item_copy
+
+      def title = @item.name
+      def icon = @item.icon
+
+      def breadcrumb_template
+        render Components::Items::Breadcrumb.new(@item) { "Copy" }
       end
 
-      def assign_new_resource
-        self.resource = ItemCopy.new item: parent_resource
+      def view_template
+        render Form.new(@item_copy)
       end
+    end
 
-      # Send the person to the item if there's only one copy created
-      def create_redirect_url
-        if resource.number_of_copies.to_i > 1 and resource.item.parent
-          resource.item.parent
-        else
-          resource.copies.first
-        end
+    def create
+      if save Form.new(@item_copy)
+        redirect_to destination, notice: "Created #{pluralize @item_copy.copies.size, "copy"} of #{@item.name}"
+      else
+        unprocessable New
       end
+    end
 
-      def create_notice
-        "Created #{pluralize resource.copies.size, "copy"} of #{resource.item.name}"
-      end
-
-      def assign_attributes
-        @item_copy.user = current_user
-        @item_copy.number_of_copies ||= DEFAULT_NUMBER_OF_COPIES
-      end
-
-      def permitted_params
-        [:number_of_copies, :item_id, :account_id]
+    private
+      # Goes to the copy, or if there's lots of them to the container they're in.
+      def destination
+        copies = @item_copy.copies
+        copies.many? && @item.parent || copies.first
       end
   end
 end

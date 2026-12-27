@@ -1,23 +1,15 @@
 module Labels
+  # Prints labels for lots of items at once.
   class BatchesController < ApplicationController
-    include LabelsHelper
-
     skip_after_action :verify_authorized
     after_action :verify_policy_scoped
 
     def show
-      items = policy_scope Item.find_resources(uids)
-      @labels = items.map { |item| Label.new item: item }
+      items = policy_scope(Item).find_resources(params[:ids].split(","))
+      raise ActiveRecord::RecordNotFound if items.empty?
 
-      respond_to do |format|
-        format.html
-        format.pdf
-      end
+      pdf = LabelGenerator.batch(items.map(&:label), size: params[:size]).render_pdf
+      send_data pdf, disposition: "inline", type: "application/pdf"
     end
-
-    protected
-      def uids
-        params.fetch(:ids).split(",")
-      end
   end
 end

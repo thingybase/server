@@ -1,67 +1,60 @@
 module Items::Templates
-  class BaseController < Oxidizer::ResourcesController
-    include AccountLayout
+  # Adds a kind of item to a container, or to the account when there isn't one. Subclasses
+  # define `New` for its title, `Form` for its fields and icons, and `defaults`.
+  class BaseController < AccountController
+    before_action do
+      @container = Item.find_resource(params[:item_id]) if params.key?(:item_id)
+      @account = @container ? @container.account : Account.find_resource(params[:account_id])
+      authorize @container || @account, :show?
+    end
 
-    helper_method :icons
+    before_action do
+      @item = Item.new(account: @account, parent: @container, user: current_user, **defaults)
+      authorize @item
+    end
 
-    protected
-      def navigation_key
-        "Items"
+    class New < Views::Dashboard
+      attr_accessor :container, :form
+
+      def icon = @container ? @container.icon : @form.model.icon
+
+      def breadcrumb_template
+        render Components::Items::Breadcrumb.new(@container) { title } if @container
       end
 
-      def self.resource
-        Item
+      def view_template
+        render @form
+      end
+    end
+
+    class Form < DataForm
+      def view_template
+        name_template
+        IconField :icon_key, ::Icon.all(keys: self.class::ICONS), label: "Icon"
+        Submit { "Create" }
       end
 
-      def permitted_params
-        [:name, :icon_key, :expires_at]
+      def name_template
+        TextField :name
       end
+    end
 
-      def icons
-        Icon.all
-      end
+    def new
+      @form = form
+      render component
+    end
 
-      def assign_item_attributes
+    def create
+      if save form
+        flash[:created_item] = @item.id
+        redirect_to @container ? new_item_child_url(@container) : @item
+      else
+        @form = form
+        unprocessable self.class::New
       end
-
-      def create_notice
-        nil
-      end
-
-      def create_redirect_url
-        if parent = @item.parent
-          new_item_child_path(parent)
-        else
-          @item
-        end
-      end
+    end
 
     private
-      def find_account
-        if params.key? :account_id
-          Account.find_resource params.fetch(:account_id)
-        elsif parent_item
-          parent_item.account
-        end
-      end
-
-      def find_parent_item
-        Item.find_resource params.fetch(:item_id) if params.key? :item_id
-      end
-
-      def account
-        @_account ||= find_account
-      end
-
-      def parent_item
-        @_parent_item ||= find_parent_item
-      end
-
-      def assign_attributes
-        @item.user = current_user
-        @item.account ||= parent_item&.account || find_account
-        @item.parent ||= parent_item
-        assign_item_attributes
-      end
+      def form = self.class::Form.new(@item)
   end
 end

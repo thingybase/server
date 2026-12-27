@@ -1,4 +1,6 @@
 class Components::Tab < Components::Base
+  include Phlex::Rails::Helpers::Request
+
   def initialize(path: nil, **attributes)
     @path = path
     @attributes = attributes
@@ -14,11 +16,11 @@ class Components::Tab < Components::Base
     active_class = "tab-active" if path == active_path
 
     li(class: ["tab", active_class, attributes.delete(:class)], **attributes) do
-      link_to(path, "data-turbolinks-action": "replace", &content)
+      link_to(path, data_turbo_action: "replace", &content)
     end
   end
 
   def active_path
-    @path || helpers.request.path
+    @path || request.path
   end
 end

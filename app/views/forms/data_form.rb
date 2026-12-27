@@ -11,6 +11,10 @@ class DataForm < ApplicationForm
     render SelectFieldComponent.new(field(name), *, **), &
   end
 
+  def IconField(name, icons, **)
+    render IconFieldComponent.new(field(name), icons, **)
+  end
+
   def CheckboxField(name, *, **, &)
     render CheckboxFieldComponent.new(field(name), *, **), &
   end
@@ -119,6 +123,36 @@ class DataForm < ApplicationForm
         render Field.new(@field), &input
       else
         render @field.input(type: :checkbox, class: "checkbox")
+      end
+    end
+  end
+
+  # Picks one of many icons.
+  class IconFieldComponent < Components::Base
+    def initialize(field, icons, label:)
+      @field = field
+      @icons = icons
+      @label = label
+    end
+
+    def view_template
+      fieldset(class: "flex flex-col gap-1") do
+        legend(class: "font-bold") { @label }
+        div(class: "grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-4") do
+          @icons.each { icon_template(it) }
+        end
+        p(class: "text-sm text-error", role: "alert") { @field.errors.to_sentence.upcase_first } if @field.errors.any?
+      end
+    end
+
+    def icon_template(icon)
+      id = "#{@field.dom.id}_#{icon.key}"
+
+      div(class: "size-16") do
+        input(type: "radio", id:, name: @field.dom.name, value: icon.key, checked: @field.value == icon.key, class: "sr-only peer")
+        label(for: id, class: "card bg-base-200 shadow p-4 peer-checked:bg-accent peer-checked:scale-105 peer-focus-visible:ring hover:scale-105 transition hover:bg-base-300") do
+          render Components::Icon.new(icon.key, class: "w-fit")
+        end
       end
     end
   end
