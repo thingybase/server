@@ -1,16 +1,24 @@
 module Accounts
-  class ItemsController < Oxidizer::NestedResourcesController
-    include AccountLayout
+  class ItemsController < AccountController
     include ResourceAnalytics
-    include Superview::Actions
 
-    before_action :assign_items, only: [:new, :create]
-    before_action :authorize_feature, only: [:new, :create]
+    before_action do
+      @account = Account.find_resource(params[:account_id])
+      authorize @account, :show?
+    end
 
-    class Index < AccountLayout::Component
-      attr_writer :items
+    before_action do
+      @items = policy_scope(@account.items)
+    end
 
-      def title = @account.name
+    before_action only: %i[new create] do
+      @item = Item.new(account: @account, user: current_user)
+      authorize @item
+    end
+
+    class Index < Views::Dashboard
+      attr_accessor :items
+
       def subtitle = "All the items you want to track"
       def icon = "chest-open"
 
@@ -24,90 +32,72 @@ module Accounts
       end
     end
 
-    class Form < ApplicationForm
-      def view_template
-        div(class: "join") do
-          Select :container,
-              [ false, "Item"],
-              [ true, "Container"],
-            class: "join-item input input-bordered input-primary"
+    class New < Views::Dashboard
+      attr_accessor :item, :items, :created_item
 
-          Input :name, type: :text, autofocus: true, class: "join-item input input-bordered input-primary"
-          Submit(class: "join-item btn btn-primary") { "Create" }
-        end
-      end
-    end
-
-    class New < AccountLayout::Component
-      attr_writer :item, :items
-
-      def title = @account.name
       def subtitle = "Add an item or container"
       def icon = "chest-open"
 
       def view_template
-        render Form.new(@item)
-
+        render Components::Items::AddForm.new(@item)
+        render Components::Items::Created.new(@created_item) if @created_item
         render Components::List::Items.new(@items.roots.container_then_item)
 
-        a(href: templates_account_items_path(@account), class: "btn btn-outline" ){ "Create item from a template..." }
+        div do
+          a(href: templates_account_items_path(@account), class: "btn btn-outline") { "Create item from a template..." }
+        end
+      end
+    end
+
+    class Templates < Views::Dashboard
+      def title = "Add to #{@account.name}"
+      def icon = "chest-open"
+
+      def view_template
+        div do
+          card "Container", new_account_items_templates_container_path(@account), icon: "folder",
+            detail: "Shelves, boxes, folders, or anything else that stuff is put into"
+          card "Item", new_account_items_templates_item_path(@account), icon: "object",
+            detail: "All the important things to keep track of"
+          card "Perishable", new_account_items_templates_perishable_path(@account), icon: "tag",
+            detail: "Food or anything that expires"
+          card "Room", new_account_items_templates_room_path(@account), icon: "room",
+            detail: "Keep track of where things are located"
+        end
+      end
+
+      def card(name, url, icon:, detail:)
+        render Components::List::Card.new(name, url, icon:) do |card|
+          card.detail { detail }
+        end
       end
     end
 
     def index
-      render phlex, layout: false
+      respond_to do |format|
+        format.html { render component }
+        format.csv { render :index }
+      end
     end
 
     def new
-      @item = Item.new
-      render phlex, layout: false
+      @created_item = created_item
+      # Keep adding the same type of thing until told otherwise.
+      @item.container = @created_item&.container
+      render component
     end
 
-    def phlex
-      super.tap do |view|
-        view.account = @account
-        view.user = current_user
+    def create
+      if save Components::Items::AddForm.new(@item)
+        flash[:created_item] = @item.id
+        redirect_to action: :new
+      else
+        unprocessable New
       end
     end
-
-    def view_templates
-      authorize @account.items.build, :new?
-    end
-
-    def authorize_feature
-      current_plan.items.exceeded?
-    end
-
-    protected
-      def navigation_key
-        "Items"
-      end
-
-      def assign_items
-        @items = resources.roots
-      end
-
-      def create_notice
-        nil
-      end
-
-      def create_redirect_url
-        url_for action: :new
-      end
 
     private
-      def permitted_order_params
-        [:name, :created_at, :updated_at]
-      end
-
-      def permitted_params
-        [:name, :account_id, :container]
-      end
-
-      def assign_attributes
-        resource.user = current_user
-        resource.account ||= @account
-        resource.container ||= created_resource&.container
-      end
+      # Tracked by `ResourceAnalytics`.
+      def resource = @item
   end
 end

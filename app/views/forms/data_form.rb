@@ -16,7 +16,7 @@ class DataForm < ApplicationForm
   end
 
   def Submit(*, **, &)
-    super(*, class: "btn btn-primary", **, &)
+    super(*, class: "btn btn-primary self-start", **, &)
   end
 
   class FieldComponent < Components::Base
@@ -27,27 +27,27 @@ class DataForm < ApplicationForm
     end
 
     def around_template(&)
-      div class: "form-control" do
+      div class: "flex flex-col gap-1 max-w-md" do
         yield
       end
     end
 
     def label(&content)
       content ||= @label || @field.key.to_s.titleize
-      render @field.label(class: "label label-text font-bold text-base") do
+      render @field.label(class: "font-bold") do
         render content
       end
     end
 
     def field(**)
-      render @field.input(class: "input input-bordered", **)
+      render @field.input(class: "input input-bordered w-full", **)
     end
 
     def hint(&content)
       content ||= @hint
       return unless content
 
-      render @field.label(class: "label label-text opacity-75") do
+      render @field.label(class: "text-sm opacity-75") do
         render content
       end
     end
@@ -60,12 +60,20 @@ class DataForm < ApplicationForm
         field
         hint
       end
+
+      error
+    end
+
+    def error
+      return if @field.errors.empty?
+
+      p(class: "text-sm text-error", role: "alert") { @field.errors.to_sentence.upcase_first }
     end
   end
 
   class TextFieldComponent < FieldComponent
     def field(**)
-      render @field.input(class: "input input-bordered", type: :text, **)
+      render @field.input(class: "input input-bordered w-full", type: :text, **)
     end
   end
 
@@ -76,7 +84,7 @@ class DataForm < ApplicationForm
     end
 
     def field
-      render @field.select(*@collection, class: "select select-bordered")
+      render @field.select(*@collection, class: "select select-bordered w-full")
     end
   end
 
