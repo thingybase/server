@@ -20,4 +20,22 @@ RSpec.describe "Labels", type: :request do
       expect(response).to redirect_to(label_standard_url(item.label))
     end
   end
+
+  describe "GET /labels/:id/standard" do
+    it "renders the label page" do
+      get label_standard_path(item.label)
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "renders a printable PDF" do
+      get label_standard_path(item.label, format: :pdf)
+      expect(response.body).to start_with("%PDF")
+    end
+
+    it "renders a PNG preview" do
+      skip "Ghostscript isn't installed" unless system("which gs", out: File::NULL)
+      get label_standard_path(item.label, format: :png)
+      expect(response.body.b).to start_with("\x89PNG".b)
+    end
+  end
 end

@@ -2,8 +2,6 @@
   "name": "thingybase",
   "private": true,
   "dependencies": {
-    "@hotwired/turbo-rails": "^7.2.4",
-    "daisyui": "^5.1.12",
-    "local-time": "^2.1.0"
+    "daisyui": "^5.8.3"
   }
 }

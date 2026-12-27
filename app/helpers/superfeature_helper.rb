@@ -1,4 +1,4 @@
-module FeatureomaticHelper
+module SuperfeatureHelper
   def feature_maximum(limit, feature)
     if limit.maximum.infinite?
       feature_unlimited feature

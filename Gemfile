@@ -8,7 +8,7 @@ git_source(:github) do |repo_name|
 end
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
-gem 'rails', '~> 8.1.2'
+gem 'rails', '~> 8.1.4'
 # Use Puma as the app server
 gem 'puma', '~> 7.2'
 # Build JSON APIs with ease. Read more: https://github.com/rails/jbuilder
@@ -42,7 +42,7 @@ gem "prawn-qrcode", "~> 0.5.0"
 # Hierarchial record organization in ActiveRecord
 gem "closure_tree", "~> 7.0"
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
-gem 'tzinfo-data', platforms: [:mingw, :mswin, :x64_mingw, :jruby]
+gem 'tzinfo-data', platforms: [:windows, :jruby]
 # Parse natrual language date and time strings
 gem "chronic", "~> 0.10.2"
 # Search Postgres records
@@ -50,8 +50,7 @@ gem "pg_search", "~> 2.3"
 # Blanks from forms are converted into nil instead of stored as "" in the database
 gem "nilify_blanks", "~> 1.4"
 # Does union queries in ActiveRecord.
-# Remove from Github when 1.3.1 is released. Issue at https://github.com/brianhempel/active_record_union/issues/36
-gem "active_record_union", "~> 1.3.0", github: "brianhempel/active_record_union"
+gem "active_record_union", "~> 1.4"
 # Converts GUIDs in the URLs into shorter ids
 gem "anybase", "~> 0.0.15"
 # View template for CSV files
@@ -74,13 +73,10 @@ gem "sitepress-rails", "~> 4.0"
 gem "redcarpet", "~> 3.6"
 # Parses SVG vector files and inverts them for darkmode.
 gem "color", "~> 1.8"
-# Render PDF file as an image to get around really annoying problems
-# embedding PDFs in webpages or trying to embed them via PDF.js
-gem "mini_magick", "~> 4.13"
 
 group :development, :test do
   # Call 'byebug' anywhere in the code to stop execution and get a debugger console
-  gem 'byebug', platforms: [:mri, :mingw, :x64_mingw]
+  gem 'byebug', platforms: [:mri, :windows]
   gem 'rspec-rails'
   gem 'faker'
   gem 'factory_bot_rails'
@@ -109,10 +105,10 @@ group :test do
   gem 'shoulda-matchers', '~> 6.0'
 end
 
-if featureomatic_path = ENV["FEATUREOMATIC_GEM_PATH"]
-  gem "featureomatic", path: featureomatic_path
+if superfeature_path = ENV["SUPERFEATURE_GEM_PATH"]
+  gem "superfeature", path: superfeature_path
 else
-  gem "featureomatic", "~> 0.1.1", github: "rubymonolith/featureomatic"
+  gem "superfeature", "~> 0.1.9", github: "rubymonolith/superfeature"
 end
 
 # gem "tinyzap", github: "tinyzap/ruby"
@@ -123,7 +119,7 @@ gem "stripe", "~> 19.3"
 if oxidizer_peth = ENV["OXIDIZER_GEM_PATH"]
   gem "oxidizer", path: oxidizer_peth
 else
-  gem "oxidizer", github: "rocketshipio/oxidizer", branch: "main"
+  gem "oxidizer", github: "rocketshipio/oxidizer", ref: "92b5a0a"
 end
 
 # No-password login flow
@@ -136,7 +132,7 @@ gem "benchmark"
 
 gem "ahoy_matey", "~> 5.4"
 
-gem "blazer", "~> 2.6"
+gem "blazer", "~> 3.5"
 
 gem "opengraphplus"
 

@@ -8,11 +8,11 @@ class FreePlan < ApplicationPlan
   end
 
   def magic_labels
-    enabled
+    enable
   end
 
   def custom_fields
-    disabled
+    disable
   end
 
   def upgrade

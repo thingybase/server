@@ -5,7 +5,7 @@ class Components::Tab < Components::Base
   end
 
   def view_template
-    ul(class: tokens("tabs", @attributes[:class])) do
+    ul(class: ["tabs", @attributes[:class]]) do
       yield
     end
   end
@@ -13,7 +13,7 @@ class Components::Tab < Components::Base
   def tab(path, **attributes, &content)
     active_class = "tab-active" if path == active_path
 
-    li(class: tokens("tab", active_class, attributes.delete(:class)), **attributes) do
+    li(class: ["tab", active_class, attributes.delete(:class)], **attributes) do
       link_to(path, "data-turbolinks-action": "replace", &content)
     end
   end

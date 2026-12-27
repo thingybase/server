@@ -12,9 +12,8 @@ module Server
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
 
-    # The 7.0+ default variant processor is vips, which isn't installed;
-    # mini_magick is already a dependency for label rendering.
-    config.active_storage.variant_processor = :mini_magick
+    # Nothing is attached with Active Storage, so there are no variants to process.
+    config.active_storage.variant_processor = :disabled
 
     routes.default_url_options = { host: 'localhost', port: 5000 }
 
