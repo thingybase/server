@@ -7,7 +7,7 @@ class SessionsController < ApplicationController
   # so authenticity verification is skipped for create only. OmniAuth's own
   # request-phase CSRF protection still applies.
   skip_before_action :verify_authenticity_token, only: :create
-  skip_before_action :authenticate_user, only: [:new, :create]
+  skip_before_action :authenticate_user, only: [:new, :create, :failure]
   skip_after_action :verify_authorized
 
   before_action :set_authentication, only: :new
@@ -38,6 +38,8 @@ class SessionsController < ApplicationController
   end
 
   class New < Views::Confirmation
+    include Phlex::Rails::Helpers::Flash
+
     attr_accessor :authentication
 
     def cancel_url = root_path
@@ -49,6 +51,8 @@ class SessionsController < ApplicationController
           title: "Continue to your account",
           subtitle: "Sign in with your email address or your Google account"
         )
+
+        div(class: "alert alert-error", role: "alert") { flash[:alert] } if flash[:alert]
 
         render Components::Form.new(@authentication, action: email_authentications_path) do |form|
           div(class: "join w-full") do
@@ -82,6 +86,11 @@ class SessionsController < ApplicationController
 
   def new
     render phlex
+  end
+
+  # OmniAuth redirects here when the provider rejects a sign in or the person cancels it.
+  def failure
+    redirect_to new_session_url, alert: "That didn't work. Try signing in again."
   end
 
   def destroy

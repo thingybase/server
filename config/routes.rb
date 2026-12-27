@@ -160,6 +160,7 @@ Rails.application.routes.draw do
   resource :session
   post "/auth/:provider/callback", to: 'sessions#create'
   get "/auth/:provider/callback", to: 'sessions#create'
+  get "/auth/failure", to: 'sessions#failure'
 
   sitepress_pages controller: :pages, root: true
 

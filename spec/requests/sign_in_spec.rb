@@ -4,6 +4,7 @@ RSpec.describe "Sign in", type: :request do
   describe "GET /session/new" do
     it "renders the sign-in page" do
       get new_session_path
+      expect(response).to have_http_status(:ok)
       expect(response.body).to include("Continue to your account")
     end
 
