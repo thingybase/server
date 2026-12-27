@@ -25,11 +25,10 @@ Rails.application.routes.draw do
   end
 
   resources :items, only: %i[show edit update destroy] do
-    get :search, to: "items/searches#index"
-    resources :children, only: %i[new create], controller: "items/children" do
-      get :templates, on: :collection
-    end
     nest do
+      show :search
+      create :children
+      list :templates, path: "children/templates"
       list :ancestors
       create :labels
       create :copies
@@ -45,7 +44,7 @@ Rails.application.routes.draw do
 
   resources :loanable_items
 
-  resources :members
+  resources :members, only: %i[show destroy]
 
   resources :moves, only: %i[show edit destroy update] do
     nest :movements
@@ -74,21 +73,19 @@ Rails.application.routes.draw do
 
 
 
-  resources :accounts do
-    get :search, to: "accounts/searches#index"
+  resources :accounts, except: :create do
     nest :payment
     nest :move
-    nest :members
-    nest :invitations
-    resources :items, only: %i[index new create], controller: "accounts/items" do
-      get :templates, on: :collection
-    end
+    nest :items
     nest do
+      show :search
       resources :people, only: %i[index new]
+      create :invitations
       create :loanable_list
       create :member_requests
       namespace :items do
         create :batches
+        list :templates
         namespace :templates do
           create :containers, :items, :perishables, :rooms
         end
@@ -98,9 +95,7 @@ Rails.application.routes.draw do
 
   namespace :accounts do
     namespace :templates do
-      resource :home
-      resource :office
-      resource :blank
+      create :home, :office, :blank
     end
   end
 
@@ -110,18 +105,13 @@ Rails.application.routes.draw do
     end
   end
 
-  resource :launch do
-    get :profile
-    get :account
-    get :items
-    get :people
-    get :move
-  end
+  get "/launch", to: "launches#show"
+  get "/launch/:destination", to: "launches#show", constraints: { destination: /profile|account|items|people|move/ }
 
-  resources :invitations do
-    nest :response
-    member do
-      put :email
+  resources :invitations, only: %i[show edit update destroy] do
+    nest do
+      create :response
+      resource :email, only: :update
     end
   end
 
@@ -150,7 +140,7 @@ Rails.application.routes.draw do
     as: :vector,
     defaults: { h: 0, s: 0, l: 0, format: :svg }
 
-  resources :users
+  resources :users, only: %i[show edit update]
   create :signup
 
   resource :session, only: %i[new destroy]

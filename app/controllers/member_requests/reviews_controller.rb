@@ -1,44 +1,47 @@
 module MemberRequests
-  class ReviewsController < Oxidizer::NestedResourcesController
-    include AccountLayout
-    after_action :deliver_email_notification, only: :create
+  # Lets an account's owner decide if somebody can join.
+  class ReviewsController < AccountController
+    before_action do
+      @member_request = MemberRequest.find(params[:member_request_id])
+      @account = @member_request.account
+      @member_review = MemberReview.new(member_request: @member_request)
+      authorize @member_review, :create?
+    end
 
-    protected
-      def create_notice
-        if resource.accepted?
-          "Person added to account"
-        else
-          "Person not added to account"
+    class New < Views::Dashboard
+      attr_accessor :member_review
+
+      def title = "#{@member_review.name} would like to access #{@account.name}"
+      def subtitle = "If the request is approved, #{@member_review.name} will be able to manage, search, and see all items on this account"
+      def navigation_key = "People"
+
+      def view_template
+        DataView @member_review do |it|
+          it.field(:name)
+          it.field(:email)
+          it.field(:created_at)
         end
-      end
 
-      def create_redirect_url
-        account_people_url(@account)
+        render DecisionForm.new(@member_review)
       end
+    end
 
-      def self.parent_resource
-        MemberRequest
+    def create
+      if !save(DecisionForm.new(@member_review))
+        unprocessable New
+      elsif @member_review.accepted?
+        notify_member
+        redirect_to account_people_url(@account), notice: "Person added to account"
+      else
+        redirect_to account_people_url(@account), notice: "Person not added to account"
       end
+    end
 
-      def self.resource
-        MemberReview
-      end
+    private
+      def notify_member
+        return unless @member_review.member
 
-      def assign_attributes
-        resource.member_request = parent_resource
-      end
-
-      def deliver_email_notification
-        return unless resource.member.present?
-        MemberRequestMailer.account_approval_email(resource.member, current_user).deliver_now
-      end
-
-      def navigation_key
-        "People"
-      end
-
-      def permitted_params
-        [:status]
+        MemberRequestMailer.account_approval_email(@member_review.member, current_user).deliver_now
       end
   end
 end

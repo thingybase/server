@@ -72,8 +72,13 @@ class DataForm < ApplicationForm
   end
 
   class TextFieldComponent < FieldComponent
+    def initialize(field, type: :text, **)
+      super(field, **)
+      @type = type
+    end
+
     def field(**)
-      render @field.input(class: "input input-bordered w-full", type: :text, **)
+      super(type: @type, **)
     end
   end
 

@@ -91,6 +91,18 @@ RSpec.describe Item, type: :model do
     end
   end
 
+  describe "#ancestors" do
+    let(:account) { create(:account) }
+    let(:garage) { create(:item, name: "Garage", container: true, account: account) }
+    let(:shelf) { create(:item, name: "Shelf", container: true, account: account) }
+    let!(:hammer) { create(:item, name: "Hammer", account: account, parent: shelf) }
+
+    it "follows a container that's moved" do
+      shelf.update!(parent: garage)
+      expect(hammer.reload.ancestors.map(&:name)).to eq([ "Shelf", "Garage" ])
+    end
+  end
+
   describe "#search_by_name" do
     let!(:hood) { create(:item, name: "Hood - 48-58mm") }
     let!(:nikon) { create(:item, name: "Nikon HB-35 lens hood") }

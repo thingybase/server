@@ -1,78 +1,38 @@
 module Accounts::Templates
-  class BaseController < Oxidizer::ResourcesController
-    # Object used for form validation for account in the template controller. Also builds
-    # out the item object graph of the template.
-    after_action :deliver_welcome_emails, only: :create
-    layout "focused"
+  # Creates an account from an `AccountTemplate`. Subclasses assign `@template` with
+  # defaults, and define `New` and `Form`.
+  class BaseController < SuperviewController
+    before_action { authorize Account, :create? }
 
-    class BaseTemplate < ApplicationModel
-      validates :name, presence: true
-      validates :account, presence: true
-
-      delegate :user,
-        :user=,
-        :name,
-        :name=,
-      to: :account
-
-      def self.policy_class
-        AccountPolicy
-      end
-
-      def save
-        return unless valid?
-
-        account.transaction do
-          build
-          account.save!
-        end
-      end
-
-      # Implement this in the subclass to build out the account.
-      def build
-        raise "Build not implemented", NotImplementedError
-      end
-
-      def account
-        @account ||= Account.new
-      end
-
-      private
-        def builder
-          ItemBuilder.new(user: user, account: account, scope: account.items)
-        end
+    class New < Views::Focused
+      attr_accessor :template
     end
 
-    protected
-      def navigation_key
-        "Items"
+    class Form < DataForm
+      def OptionField(name, hint:)
+        CheckboxField name do |it|
+          it.label
+          it.field do |it|
+            it.checkbox
+            it.label { hint }
+          end
+        end
       end
+    end
 
-      def assign_attributes
-        resource.user = current_user
-        assign_account_attributes
+    def create
+      @template.user = current_user
+
+      if save self.class::Form.new(@template)
+        deliver_emails
+        redirect_to account_items_url(@template.account), notice: "Account created"
+      else
+        unprocessable self.class::New
       end
+    end
 
-      def assign_account_attributes
-      end
-
-      def create_redirect_url
-        [ resource.account, :items ]
-      end
-
-      def permitted_params
-        [:name]
-      end
-
-      def notice_resource_name
-        "Account"
-      end
-
-      def deliver_welcome_emails
-      end
-
-      def mailer
-        AccountTemplateMailer.with(account: resource.account)
+    private
+      def deliver_emails
       end
   end
 end

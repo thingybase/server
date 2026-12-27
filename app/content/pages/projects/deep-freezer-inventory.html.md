@@ -54,7 +54,7 @@ A few weeks or months later, when you're feeling hungry, you might be wondering 
 
 ### Search for items
 
-Head to your [items](/accounts/launch/items) and search for whatever you feel like eating. If you don't find it, navigate to your deep freezer in Thingybase to see what's inside of it.
+Head to your [items](/launch/items) and search for whatever you feel like eating. If you don't find it, navigate to your deep freezer in Thingybase to see what's inside of it.
 
 ### Remove from inventory
 

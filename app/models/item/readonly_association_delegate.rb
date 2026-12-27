@@ -14,15 +14,15 @@ class Item
 
     def <<(*args)
       raise AppendError, "#{@association.inspect} is readonly" if @readonly
-      super(*args)
+      @association.<<(*args)
     end
 
-    def method_missing(meth, *args)
-      @association.send(meth, *args)
+    def method_missing(...)
+      @association.public_send(...)
     end
 
-    def respond_to?(meth)
-      @association.respond_to?(meth)
+    def respond_to_missing?(...)
+      @association.respond_to?(...)
     end
   end
 end

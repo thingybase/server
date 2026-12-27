@@ -1,12 +1,10 @@
 module Accounts
-  class SearchesController < AccountController
+  class SearchesController < BaseController
     before_action do
-      @account = Account.find_resource(params[:account_id])
-      authorize @account, :show?
       @search = Search.new(phrase: params[:search], items: policy_scope(@account.items))
     end
 
-    class Index < Views::Dashboard
+    class Show < Views::Dashboard
       attr_accessor :search
 
       def title = "Search #{@account.name}"

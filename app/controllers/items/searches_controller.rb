@@ -7,7 +7,7 @@ module Items
       @search = Search.new(phrase: params[:search], items: policy_scope(Item.where(parent: @item)))
     end
 
-    class Index < Views::Dashboard
+    class Show < Views::Dashboard
       attr_accessor :item, :search
 
       def title = "Search #{@item.name}"

@@ -1,29 +1,33 @@
-class MembersController < Oxidizer::ResourcesController
-  include AccountLayout
+class MembersController < AccountController
+  before_action do
+    @member = Member.find(params[:id])
+    @account = @member.account
+    authorize @member
+  end
 
-  protected
-    def navigation_key
-      "People"
-    end
+  class Show < Views::Dashboard
+    attr_accessor :member
 
-  private
-    def self.resource
-      Member
-    end
+    def title = @member.name
+    def subtitle = "#{@account.name} team member"
+    def icon = "basketball-jersey"
+    def navigation_key = "People"
 
-    def resource_scope
-      policy_scope.joins(:user)
-    end
+    def view_template
+      DataView @member do |it|
+        it.field(:name)
+        it.field(:created_at)
+      end
 
-    def permitted_params
-      [:user_id, :account_id]
+      div do
+        delete(@member, confirm: "Are you sure?", class: "btn btn-outline") { "Remove member" }
+      end
     end
+  end
 
-    def assign_attributes
-      self.resource.account = @account
-    end
-
-    def destroy_redirect_url
-      account_people_url @account
-    end
+  def destroy
+    @member.destroy
+    # Members can remove themselves, but only the owner can see the people page.
+    redirect_to policy(@account).edit? ? account_people_url(@account) : accounts_url, notice: "Member removed"
+  end
 end

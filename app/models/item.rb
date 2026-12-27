@@ -139,7 +139,7 @@ class Item < ApplicationRecord
 
     def parent_in_account?
       return if parent.nil?
-      errors.add(:parent, "must be in the same account") if parent.account_id != account_id
+      errors.add(:parent, "must be in the same account") if parent.account != account
     end
 
     def assign_container_false_if_nil

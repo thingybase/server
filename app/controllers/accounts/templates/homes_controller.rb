@@ -1,76 +1,34 @@
 module Accounts::Templates
   class HomesController < BaseController
-    class Template < BaseTemplate
-      attr_accessor :kitchen,
-        :bedrooms,
-        :garage,
-        :basement,
-        :family_room,
-        :living_room,
-        :storage_room
+    before_action { @template = AccountTemplate::Home.new(name: "Home", bedrooms: 2, kitchen: true) }
 
-      validates :bedrooms, numericality: { greater_than_or_equal_to: 0, only_integer: true }
-
-      def build
-        account.name = name
-
-        bedrooms.to_i.times.each do |n|
-          bedroom_name = n.zero? ? "Master bedroom" : "Bedroom #{n}"
-          builder.container bedroom_name, icon_key: "empty-bed" do |bedroom|
-            bedroom.container "Closet", icon_key: "closet"
-          end
-        end
-
-        if kitchen
-          builder.container "Kitchen", icon_key: "tableware" do |kitchen|
-            kitchen.container "Refrigerator", icon_key: "fridge"
-          end
-        end
-
-        if garage
-          builder.container "Garage", icon_key: "garage" do |garage|
-            garage.container "Shelf" do |shelf|
-              shelf.container "Top shelf"
-              shelf.container "Middle shelf"
-              shelf.container "Bottom shelf"
-            end
-          end
-        end
-
-        builder.container "Family room", icon_key: "sofa-with-buttons" if family_room
-        builder.container "Living room", icon_key: "livingroom-sofa" if living_room
-        builder.container "Storage room" if storage_room
-        builder.container "Basement" if basement
+    class Form < Form
+      def view_template
+        TextField :name
+        TextField :bedrooms, type: :number, hint: "How many bedrooms do you have?"
+        OptionField :kitchen, hint: "Fridge, cabinets, pantry, and the works"
+        OptionField :garage, hint: "Shelves and cars"
+        OptionField :family_room, hint: "Where the whole family hangs out"
+        OptionField :basement, hint: "A place where a lot of stuff is stored"
+        Submit { "Create account →" }
       end
     end
 
-    def self.resource
-      Template
+    class New < New
+      def title = "Create a home account"
+      def subtitle = "Tell us a few things about your home, we'll setup the basics, then you can customize the rest"
+      def icon = "home"
+
+      def view_template
+        render Form.new(@template)
+      end
     end
 
-    protected
-      def assign_account_attributes
-        resource.name ||= "Home"
-        resource.bedrooms ||= 2
-        resource.kitchen ||= true
-      end
-
-      def deliver_welcome_emails
+    private
+      def deliver_emails
+        mailer = AccountTemplateMailer.with(account: @template.account)
         mailer.home_welcome_email.deliver_now
         mailer.home_invite_users_email.deliver_now
-      end
-
-      def permitted_params
-        [
-          :name,
-          :kitchen,
-          :bedrooms,
-          :garage,
-          :basement,
-          :family_room,
-          :living_room,
-          :storage_room
-        ]
       end
   end
 end

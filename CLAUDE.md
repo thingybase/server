@@ -17,7 +17,7 @@ Thingybase: organize, track & treasure your stuff. Users create **Accounts**, ad
 - Billing uses `nocheckout` (rubymonolith): `Accounts::PaymentsController` includes `NoCheckout::Stripe::CheckoutSession`; `Webhooks::StripeWebhooksController` subclasses `NoCheckout::Stripe::WebhooksController`. Stripe config is ENV-based (`STRIPE_PRIVATE_KEY` via initializer, `STRIPE_SIGNING_SECRET`, `STRIPE_ACCOUNT_PRICE`).
 
 ## Controllers
-- New and ported controllers subclass `AccountController` (pages inside an account) or `SuperviewController`, and spell out their actions: load and authorize records in `before_action`, `save Form.new(@record)` with Superform, and `unprocessable New` when that fails. `ItemsController` is the canonical shape. Their views inherit `Views::Dashboard`.
+- New and ported controllers subclass `AccountController` (pages inside an account) or `SuperviewController`, and spell out their actions: load and authorize records in `before_action`, `save Form.new(@record)` with Superform, and `unprocessable New` when that fails. `ItemsController` is the canonical shape. Their views inherit `Views::Dashboard` (inside an account) or `Views::Focused` (one job, no sidebar). Controllers nested under an account subclass `Accounts::BaseController`.
 - We're removing Oxidizer. Don't use it, `AccountLayout`, ERB, or simple_form in new code. The rest of this section describes the controllers that haven't been ported yet.
 - Older resource controllers subclass `Oxidizer::ResourcesController` — don't hand-write CRUD. Override the hooks instead: `permitted_params`, `permitted_order_params`, `destroy_redirect_url`.
 - Account-scoped controllers `include AccountLayout` (sets `@account`, picks the account layout, denies cross-account access) and `include Superview::Actions`.
@@ -28,7 +28,7 @@ Thingybase: organize, track & treasure your stuff. Users create **Accounts**, ad
 - `ResourceAnalytics` concern tracks create/update/destroy in Ahoy — include it on user-facing resource controllers.
 
 ## Routes
-- Write new routes with plain Rails `resources` and `resource`, limited with `only:`. `spec/requests/pages_spec.rb` loads every GET route, so a route without a page fails. Older routes use Oxidizer's DSL macros (`nest`, `list`, `create`, `edit`, `show`) — read `config/routes.rb` before adding routes and follow the existing style.
+- Every action is one of the seven RESTful ones. Instead of adding an action, add a controller: `Items::TemplatesController#index`, not `ItemsController#templates`. Use Rails' `resources`/`resource` with `only:`, and the `nest`/`create`/`edit`/`show` helpers, which Restomatic will provide once Oxidizer is gone. `spec/requests/pages_spec.rb` loads every GET route, so a route without a page fails. Read `config/routes.rb` before adding routes and follow the existing style.
 - Batch operations use the `batch_resources` helper (comma-separated ids → `#{name}/batches` controllers).
 - Everything is a resource. New verbs become nested resources (`create :movement`, `create :copies`), never custom member actions.
 

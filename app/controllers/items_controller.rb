@@ -29,7 +29,7 @@ class ItemsController < AccountController
 
     def action_template
       div(class: "join") do
-        LinkButton(edit_item_path(@item), class: "join-item") { "Edit" }
+        edit(@item, class: "btn join-item") { "Edit" }
         LinkButton(edit_item_icon_path(@item), class: "join-item") { "Change icon" }
         LinkButton(label_path(@item.label), class: "join-item") { "Label" }
       end
@@ -65,7 +65,7 @@ class ItemsController < AccountController
       LinkButton(new_item_child_path(@item), :primary) { "+ Add items" }
 
       div(class: "join") do
-        LinkButton(edit_item_path(@item), class: "join-item") { "Edit" }
+        edit(@item, class: "btn join-item") { "Edit" }
         LinkButton(new_item_batch_path(@item), class: "join-item") { "Select" }
         LinkButton(label_path(@item.label), class: "join-item") { "Label" }
       end

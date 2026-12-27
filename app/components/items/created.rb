@@ -7,8 +7,8 @@ class Components::Items::Created < Components::Base
   def view_template
     p(role: "status", class: "flex flex-row gap-2") do
       span { "#{@item.name} created" }
-      a(href: item_path(@item), class: "link") { "View" }
-      a(href: edit_item_path(@item), class: "link") { "Edit" }
+      show(@item, class: "link") { "View" }
+      edit(@item, class: "link") { "Edit" }
       a(href: new_item_copy_path(@item), class: "link") { "Copy" }
     end
   end

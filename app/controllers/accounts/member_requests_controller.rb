@@ -1,40 +1,37 @@
 module Accounts
-  class MemberRequestsController < Oxidizer::NestedResourcesController
-    after_action :deliver_email_notification, only: :create
-    before_action :redirect_to_existing_request, only: :create
-    skip_before_action :authorize_parent_resource
+  # Where people land from an account's invitation link. Anybody with the link can ask to
+  # join, then the account's owner reviews it.
+  class MemberRequestsController < SuperviewController
+    before_action do
+      @account = Account.find_resource(params[:account_id])
+      @member_request = MemberRequest.find_or_initialize_by(account: @account, user: current_user)
+      authorize @member_request
+    end
 
-    protected
-      def deliver_email_notification
-        return unless resource.persisted?
+    class New < Views::Focused
+      attr_accessor :member_request
+
+      def title = "Join account"
+      def subtitle = "We'll email the account owner and ask them to add you to their account"
+
+      def view_template
+        render Components::RequestToJoin.new(@member_request.account)
+      end
+    end
+
+    def create
+      if @member_request.new_record?
+        @member_request.save!
         MemberRequestMailer.account_request_email(@member_request).deliver_now
       end
 
-      def navigation_key
-        "People"
-      end
-
-      def access_denied
-        redirect_to new_session_url
-      end
-
-      def create_notice
-        nil
-      end
-
-      def redirect_to_existing_request
-        member_request = MemberRequest.find_by(user: current_user, account: @account)
-        redirect_to member_request if member_request
-      end
+      redirect_to @member_request
+    end
 
     private
-      def permitted_params
-        [:user_id, :account_id]
-      end
-
-      def assign_attributes
-        resource.account = @account
-        resource.user = current_user
+      # Go straight to signing in, then come back here.
+      def access_denied
+        redirect_to new_session_url
       end
   end
 end

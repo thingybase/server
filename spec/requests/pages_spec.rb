@@ -7,17 +7,7 @@ RSpec.describe "Pages", type: :request do
 
   # Routes to pages that never worked. They're deleted as their controllers are ported.
   BROKEN = %w[
-    accounts/invitations#index
-    accounts/members#index
-    accounts/templates/blanks#edit
-    accounts/templates/blanks#show
-    accounts/templates/homes#edit
-    accounts/templates/homes#show
-    accounts/templates/offices#edit
-    accounts/templates/offices#show
     email_authentications#edit
-    invitations#index
-    invitations/responses#show
     items/labels#new
     labels/batches#show
     labels/codes#edit
@@ -26,18 +16,12 @@ RSpec.describe "Pages", type: :request do
     labels/jumbo#new
     labels/standard#edit
     labels/standard#new
-    launches#edit
-    launches#new
     loanable_items#edit
     loanable_items#index
     loanable_items#new
     loanable_lists/loanable_items#index
     loanable_lists/loanable_list_member_requests#index
     loanable_lists/loanable_list_members#new
-    members#edit
-    members#index
-    users#index
-    users#new
   ].freeze
 
   # Pages that only make sense coming back from another service.
@@ -80,6 +64,7 @@ RSpec.describe "Pages", type: :request do
 
   def value_for(name, controller)
     case name
+    when "destination" then "items"
     when "ids" then [ item.label, box.label ].map(&:to_param).join(",")
     when "uuid" then item.uuid
     when "id" then records.fetch(controller.split("/").last.singularize).to_param
