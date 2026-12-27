@@ -4,4 +4,5 @@
 # Mime::Type.register "text/richtext", :rtf
 
 # OpenGraph+ uses this format for rendering pages as social card images
-Mime::Type.register "text/html", :opengraph
+# (`skip_lookup` keeps `Accept: text/html` meaning HTML, which is what Turbo sends).
+Mime::Type.register "text/html", :opengraph, [], [], true

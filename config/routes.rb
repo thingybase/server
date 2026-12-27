@@ -24,12 +24,10 @@ Rails.application.routes.draw do
     legacy_scan.get 'labels/:uuid/scan'
   end
 
-  resources :items do
+  resources :items, only: %i[show edit update destroy] do
     get :search, to: "items/searches#index"
-    nest :children do
-      collection do
-        get :templates
-      end
+    resources :children, only: %i[new create], controller: "items/children" do
+      get :templates, on: :collection
     end
     nest do
       list :ancestors
@@ -82,10 +80,8 @@ Rails.application.routes.draw do
     nest :move
     nest :members
     nest :invitations
-    nest :items do
-      collection do
-        get :templates
-      end
+    resources :items, only: %i[index new create], controller: "accounts/items" do
+      get :templates, on: :collection
     end
     nest do
       resources :people, only: %i[index new]

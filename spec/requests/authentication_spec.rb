@@ -9,11 +9,6 @@ RSpec.describe "Authentication", type: :request do
       get account_items_path(account)
       expect(response).to have_http_status(:unauthorized)
     end
-
-    it "is denied for index pages without blowing up on OpenGraph tags" do
-      get items_path
-      expect(response).to have_http_status(:unauthorized)
-    end
   end
 
   describe "signing in through the OAuth callback" do

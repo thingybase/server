@@ -1,59 +1,77 @@
 module Items
-  class ChildrenController < Oxidizer::NestedResourcesController
-    include AccountLayout
-    before_action :assign_items, only: [:new, :create]
-
-    def self.resource
-      Item
+  class ChildrenController < AccountController
+    before_action do
+      @container = Item.find_resource(params[:item_id])
+      @account = @container.account
+      authorize @container, :show?
     end
 
-    def view_templates
-      authorize parent_resource, :new?
+    before_action only: %i[new create] do
+      @items = policy_scope(Item.where(parent: @container))
+      @item = Item.new(account: @account, parent: @container, user: current_user)
+      authorize @item
     end
 
-    protected
-      def navigation_key
-        "Items"
+    class View < Views::Dashboard
+      attr_accessor :container
+
+      def title = @container.name
+      def icon = @container.icon
+
+      def breadcrumb_template
+        render Components::Items::Breadcrumb.new(@container) { "Add items" }
+      end
+    end
+
+    class New < View
+      attr_accessor :item, :items, :created_item
+
+      def view_template
+        render Components::Items::AddForm.new(@item)
+        render Components::Items::Created.new(@created_item) if @created_item
+        render Components::List::Items.new(@items.container_then_item)
+
+        div do
+          a(href: templates_item_children_path(@container), class: "btn btn-outline") { "Create item from a template..." }
+        end
+      end
+    end
+
+    class Templates < View
+      def title = "Add to #{@container.name}"
+
+      def view_template
+        div do
+          card "Container", new_item_templates_container_path(@container), icon: "folder",
+            detail: "Shelves, boxes, folders, or anything you put items into"
+          card "Item", new_item_templates_item_path(@container), icon: "object",
+            detail: "Add a basic item to this folder"
+          card "Perishable", new_item_templates_perishable_path(@container), icon: "tag",
+            detail: "Add something that expires"
+        end
       end
 
-      def assign_items
-        @items = @container.children
+      def card(name, url, icon:, detail:)
+        render Components::List::Card.new(name, url, icon:) do |card|
+          card.detail { detail }
+        end
       end
+    end
 
-    private
-      def create_notice
-        nil
-      end
+    def new
+      @created_item = created_item
+      # Keep adding the same type of thing until told otherwise.
+      @item.container = @created_item&.container
+      render component
+    end
 
-      def create_redirect_url
-        url_for action: :new
+    def create
+      if save Components::Items::AddForm.new(@item)
+        flash[:created_item] = @item.id
+        redirect_to action: :new
+      else
+        unprocessable New
       end
-
-      def permitted_params
-        [:name, :account_id, :parent_id, :container]
-      end
-
-      def permitted_order_params
-        [:name, :created_at, :updated_at]
-      end
-
-      def parent_resource_name
-        "container"
-      end
-
-      def parent_resource_id_param
-        "item_id"
-      end
-
-      def nested_resource_scope
-        policy_scope parent_resource.children
-      end
-
-      def assign_attributes
-        resource.user = current_user
-        resource.account ||= parent_resource.account
-        resource.parent ||= parent_resource
-        resource.container ||= created_resource&.container
-      end
+    end
   end
 end

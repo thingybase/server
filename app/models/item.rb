@@ -37,6 +37,7 @@ class Item < ApplicationRecord
 
   validate :convertable_from_container_to_item?
   validate :parent_is_container?
+  validate :parent_in_account?, if: :parent_id_changed?
   validate :icon_key_exists?
   validate :not_container_if_loanable?
 
@@ -134,6 +135,11 @@ class Item < ApplicationRecord
     def parent_is_container?
       return if root?
       errors.add(:parent, "must be a container") if not parent.container?
+    end
+
+    def parent_in_account?
+      return if parent.nil?
+      errors.add(:parent, "must be in the same account") if parent.account_id != account_id
     end
 
     def assign_container_false_if_nil
