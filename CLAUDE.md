@@ -13,7 +13,7 @@ Thingybase: organize, track & treasure your stuff. Users create **Accounts**, ad
 - In controllers/views, never query models directly — go through `policy_scope` / the account (`@account.items`, `user.accounts`). `ItemsController::Form` uses `helpers.account_policy_scope(::Item.container)` for this reason.
 - Policies inherit from a base matching who may act: `BaseAccountMemberPolicy` (most account resources), `BaseAccountOwnerPolicy`, `BaseLoanableListMemberPolicy`, `BaseUserRequestPolicy`. One policy per model. Public exceptions are explicit methods (e.g. `ItemPolicy#scan?`).
 - Feature gating goes through Superfeature: `current_plan` is the account's Stripe plan or `FreePlan`. Gate features by plan, not by ad-hoc conditionals.
-- Auth is custom (no Devise): Google OAuth via OmniAuth + passwordless email sign-in links via `nopassword` 1.0 (rubymonolith). The sign-in page is `SessionsController::New` (`/session/new`); the email flow lives in `EmailAuthenticationsController` (link-based challenge/verification, session-backed — no DB table). New emails route through `SignupsController` via `session[:authentic_email]` to collect a name. Sessions are cookies (`session[:user_id]`) with 30-day rolling expiration and rotation. Don't touch session handling without asking.
+- Auth is custom (no Devise): Google OAuth (`GoogleAuthorizationsController`) + passwordless email sign-in links, both via `nopassword` 1.0 (rubymonolith). The sign-in page is `SessionsController::New` (`/session/new`); the email flow lives in `EmailAuthenticationsController` (link-based challenge/verification, session-backed — no DB table). New emails route through `SignupsController` via `session[:authentic_email]` to collect a name. Sessions are cookies (`session[:user_id]`) with 30-day rolling expiration and rotation. Don't touch session handling without asking.
 - Billing uses `nocheckout` (rubymonolith): `Accounts::PaymentsController` includes `NoCheckout::Stripe::CheckoutSession`; `Webhooks::StripeWebhooksController` subclasses `NoCheckout::Stripe::WebhooksController`. Stripe config is ENV-based (`STRIPE_PRIVATE_KEY` via initializer, `STRIPE_SIGNING_SECRET`, `STRIPE_ACCOUNT_PRICE`).
 
 ## Controllers
@@ -58,7 +58,7 @@ Thingybase: organize, track & treasure your stuff. Users create **Accounts**, ad
 ## Testing (RSpec)
 - Model specs (shoulda-matchers), policy specs (pundit-matchers), request specs, component specs, mailer specs — match the existing `spec/` layout. FactoryBot factories live in `spec/factories.rb`.
 - Every new policy gets a spec — authorization is where bugs hurt most here.
-- Every new controller gets a request spec covering the happy path AND the denial path (anonymous → 401, other account's user → 403). Sign in with the `sign_in(user)` helper (`spec/config/authentication.rb`) — it goes through the real OmniAuth callback.
+- Every new controller gets a request spec covering the happy path AND the denial path (anonymous → 401, other account's user → 403). Sign in with the `sign_in(user)` helper (`spec/config/authentication.rb`) — it goes through the real Google callback with Google's API stubbed.
 - Test what we ship, not the framework: exercise real routes, policies, and rendering. Don't write specs that only restate a gem's behavior.
 - One assertion per spec; `describe`/`context` to organize; `let()` for data.
 - SimpleCov reports coverage to `coverage/` on every run — don't let it drop.

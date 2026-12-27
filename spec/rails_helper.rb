@@ -72,7 +72,7 @@ require 'config/factory_bot'
 # Configure BCrypt
 require 'config/bcrypt'
 
-# OmniAuth test mode and the `sign_in` helper for request specs.
+# The `sign_in` helper for request specs.
 require 'config/authentication'
 
 # Pundit test helpers from https://github.com/chrisalley/pundit-matchers
