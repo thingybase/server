@@ -8,7 +8,7 @@ class Components::Items::Breadcrumb < Components::Base
     render Components::Breadcrumb.new do |it|
       it.crumb { a(href: account_items_path(@item.account)) { @item.account.name } }
       @item.self_and_ancestors.reverse.each do |item|
-        it.crumb { a(href: item_path(item)) { item.name } }
+        it.crumb { show(item, :name) }
       end
       it.crumb { yield } if block_given?
     end

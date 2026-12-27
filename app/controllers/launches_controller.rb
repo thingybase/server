@@ -1,69 +1,22 @@
-# Launches the user to the right place depending on if they're logged
-# in, completely new, or have a few accounts.
+# Sends people to the right place in their account, so help pages and emails can link to
+# `/launch/items` without knowing which account somebody has.
 class LaunchesController < ApplicationController
   skip_security!
-  before_action :require_login
+  before_action { redirect_to new_session_url unless logged_in? }
 
-  def account
-    redirect_to account_redirect_url
-  end
-  alias :show :account
+  def show
+    accounts = policy_scope(Account)
+    account = accounts.first
 
-  def profile
-    redirect_to profile_redirect_url
-  end
-
-  def items
-    redirect_to items_redirect_url
-  end
-
-  def people
-    redirect_to people_redirect_url
-  end
-
-  def move
-    redirect_to move_redirect_url
-  end
-
-  private
-    def items_redirect_url
-      account_items_url(current_account)
-    end
-
-    def people_redirect_url
-      account_people_url(current_account)
-    end
-
-    def move_redirect_url
-      account_move_url(current_account)
-    end
-
-    def account_redirect_url
-      accounts = policy_scope(Account)
-
-      case accounts.count
-      when 0
-        new_account_url
-      when 1
-        account_items_url accounts.first
-      else
-        accounts_url
+    redirect_to case params[:destination]
+    when "profile" then user_url(current_user)
+    when "items", "people", "move"
+      account ? [ account, params[:destination].to_sym ] : new_account_url
+    else
+      if account.nil? then new_account_url
+      elsif accounts.count == 1 then account_items_url(account)
+      else accounts_url
       end
     end
-
-    def profile_redirect_url
-      user_url current_user
-    end
-
-    def require_login
-      redirect_to new_session_url unless logged_in?
-    end
-
-    def current_accounts
-      policy_scope(Account)
-    end
-
-    def current_account
-      current_accounts.first
-    end
+  end
 end

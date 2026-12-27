@@ -14,6 +14,7 @@ module Authentication
 
     def access_denied
       respond_to do |format|
+        format.html { deny_any_format } # First, so it's the default for `Accept: */*`.
         format.opengraph { deny_opengraph_format }
         format.any { deny_any_format }
       end

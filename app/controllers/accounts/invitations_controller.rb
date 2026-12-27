@@ -1,29 +1,37 @@
 module Accounts
-  class InvitationsController < Oxidizer::NestedResourcesController
-    include AccountLayout
+  class InvitationsController < BaseController
+    before_action do
+      @invitation = Invitation.new(account: @account, user: current_user)
+      authorize @invitation, :create?
+    end
 
-    protected
-      def navigation_key
-        "People"
+    class Form < DataForm
+      def view_template
+        TextField :email, type: :email
+        TextField :name
+        Submit { "Preview invitation →" }
       end
+    end
 
-    private
-      def create_notice
-        nil
-      end
+    class New < Views::Dashboard
+      attr_accessor :invitation
 
-      def resource_scope
-        policy_scope.joins(:user)
-      end
+      def title = "Invite person to #{@account.name}"
+      def subtitle = "We'll send them an email with a link to join the account"
+      def icon = "mailer"
+      def navigation_key = "People"
 
-      def permitted_params
-        [:email, :name, :token, :account_id]
+      def view_template
+        render Form.new(@invitation)
       end
+    end
 
-      def assign_attributes
-        @invitation.user = current_user
-        @invitation.account ||= @account
-        @invitation.token ||= Invitation.random_token
+    def create
+      if save Form.new(@invitation)
+        redirect_to @invitation
+      else
+        unprocessable New
       end
+    end
   end
 end

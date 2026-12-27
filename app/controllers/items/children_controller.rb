@@ -6,14 +6,14 @@ module Items
       authorize @container, :show?
     end
 
-    before_action only: %i[new create] do
+    before_action do
       @items = policy_scope(Item.where(parent: @container))
       @item = Item.new(account: @account, parent: @container, user: current_user)
       authorize @item
     end
 
-    class View < Views::Dashboard
-      attr_accessor :container
+    class New < Views::Dashboard
+      attr_accessor :container, :item, :items, :created_item
 
       def title = @container.name
       def icon = @container.icon
@@ -21,10 +21,6 @@ module Items
       def breadcrumb_template
         render Components::Items::Breadcrumb.new(@container) { "Add items" }
       end
-    end
-
-    class New < View
-      attr_accessor :item, :items, :created_item
 
       def view_template
         render Components::Items::AddForm.new(@item)
@@ -32,28 +28,7 @@ module Items
         render Components::List::Items.new(@items.container_then_item)
 
         div do
-          a(href: templates_item_children_path(@container), class: "btn btn-outline") { "Create item from a template..." }
-        end
-      end
-    end
-
-    class Templates < View
-      def title = "Add to #{@container.name}"
-
-      def view_template
-        div do
-          card "Container", new_item_templates_container_path(@container), icon: "folder",
-            detail: "Shelves, boxes, folders, or anything you put items into"
-          card "Item", new_item_templates_item_path(@container), icon: "object",
-            detail: "Add a basic item to this folder"
-          card "Perishable", new_item_templates_perishable_path(@container), icon: "tag",
-            detail: "Add something that expires"
-        end
-      end
-
-      def card(name, url, icon:, detail:)
-        render Components::List::Card.new(name, url, icon:) do |card|
-          card.detail { detail }
+          a(href: item_templates_path(@container), class: "btn btn-outline") { "Create item from a template..." }
         end
       end
     end

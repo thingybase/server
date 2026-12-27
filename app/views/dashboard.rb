@@ -3,7 +3,6 @@
 # `action_template`.
 class Views::Dashboard < Views::Base
   include Components::Account::Layout::Aliases
-  include Phlex::Rails::Helpers::Flash
 
   attr_accessor :account, :current_user
 
@@ -29,7 +28,7 @@ class Views::Dashboard < Views::Base
           section(class: "flex flex-col gap-4 p-4 md:gap-8 md:p-8") do
             title_template
             div(class: "flex flex-row flex-wrap gap-2 empty:hidden") { action_template }
-            div(class: "alert", role: "status") { flash[:notice] } if flash[:notice]
+            render Components::Notices.new
 
             super
           end

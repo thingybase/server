@@ -58,6 +58,20 @@ RSpec.describe "Items", type: :request do
     end
   end
 
+  describe "GET /items/:id when signed out" do
+    before { delete session_path }
+
+    it "asks people to log in" do
+      get item_path(item)
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "asks clients that accept anything to log in" do
+      get item_path(item), headers: { "Accept" => "*/*" }
+      expect(response).to have_http_status(:unauthorized)
+    end
+  end
+
   describe "PATCH /items/:id" do
     it "updates the item" do
       patch item_path(item), params: { item: { name: "Renamed" } }

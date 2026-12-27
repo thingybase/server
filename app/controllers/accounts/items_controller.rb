@@ -1,11 +1,6 @@
 module Accounts
-  class ItemsController < AccountController
+  class ItemsController < BaseController
     include ResourceAnalytics
-
-    before_action do
-      @account = Account.find_resource(params[:account_id])
-      authorize @account, :show?
-    end
 
     before_action do
       @items = policy_scope(@account.items)
@@ -44,31 +39,7 @@ module Accounts
         render Components::List::Items.new(@items.roots.container_then_item)
 
         div do
-          a(href: templates_account_items_path(@account), class: "btn btn-outline") { "Create item from a template..." }
-        end
-      end
-    end
-
-    class Templates < Views::Dashboard
-      def title = "Add to #{@account.name}"
-      def icon = "chest-open"
-
-      def view_template
-        div do
-          card "Container", new_account_items_templates_container_path(@account), icon: "folder",
-            detail: "Shelves, boxes, folders, or anything else that stuff is put into"
-          card "Item", new_account_items_templates_item_path(@account), icon: "object",
-            detail: "All the important things to keep track of"
-          card "Perishable", new_account_items_templates_perishable_path(@account), icon: "tag",
-            detail: "Food or anything that expires"
-          card "Room", new_account_items_templates_room_path(@account), icon: "room",
-            detail: "Keep track of where things are located"
-        end
-      end
-
-      def card(name, url, icon:, detail:)
-        render Components::List::Card.new(name, url, icon:) do |card|
-          card.detail { detail }
+          a(href: account_items_templates_path(@account), class: "btn btn-outline") { "Create item from a template..." }
         end
       end
     end
