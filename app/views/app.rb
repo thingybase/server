@@ -1,17 +1,12 @@
 # frozen_string_literal: true
 
+# Public pages outside of an account.
 class Views::App < Views::Base
-  def around_template(&)
-    super do
-      open_graph do |og|
-        og.title = title
-      end
+  def title = "Thingybase"
 
-      render Views::Layouts::App.new(title:) do
-        yield
-      end
+  def around_template
+    render Views::Layouts::App.new(title:) do
+      super
     end
   end
-
-  def title = "Thingybase is rad"
 end

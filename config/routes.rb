@@ -24,11 +24,11 @@ Rails.application.routes.draw do
   resources :items, only: %i[show edit update destroy] do
     nest do
       show :search
-      create :children
-      list :templates, path: "children/templates"
-      list :ancestors
-      create :copies
-      create :batches
+      resources :children, only: %i[new create]
+      index :templates, path: "children/templates"
+      index :ancestors
+      resources :copies, only: %i[new create]
+      resources :batches, only: %i[new create]
       create :movement
       create :loanable, controller: "loanable_items"
       edit :icon
@@ -70,13 +70,13 @@ Rails.application.routes.draw do
     nest do
       show :search
       resources :people, only: %i[index new]
-      create :invitations
-      create :member_requests
+      resources :invitations, only: %i[new create]
+      resources :member_requests, only: %i[new create]
       namespace :items do
-        create :batches
-        list :templates
+        resources :batches, only: %i[new create]
+        index :templates
         namespace :templates do
-          create :containers, :items, :perishables, :rooms
+          resources :containers, :items, :perishables, :rooms, only: %i[new create]
         end
       end
     end
@@ -104,7 +104,7 @@ Rails.application.routes.draw do
     end
   end
 
-  list :icons
+  index :icons
 
   resources :loanable_lists, only: %i[show edit destroy update] do
     nest do

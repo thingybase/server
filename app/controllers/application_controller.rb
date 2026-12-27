@@ -13,13 +13,20 @@ class ApplicationController < ActionController::Base
 
   protected
     def request_forbidden(exception)
-      @permission = humanized_permission exception.query
-      @forbidden_resource = exception.record
-      render "forbidden", layout: "application", formats: :html, status: :forbidden
+      view = Views::Errors::Forbidden.new(exception.record,
+        permission: humanized_permission(exception.query),
+        user: current_user,
+        member_request: @member_request)
+      render_error view, status: :forbidden
     end
 
     def request_not_found
-      render "not_found", layout: "application", formats: :html, status: :not_found
+      render_error Views::Errors::NotFound.new, status: :not_found
+    end
+
+    # Error pages are always HTML, even when a PDF or something else was requested.
+    def render_error(view, status:)
+      render view, status:, layout: false, formats: :html, content_type: "text/html"
     end
 
     def current_plan

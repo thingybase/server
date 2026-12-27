@@ -1,4 +1,0 @@
-csv << [ "Name", "URL", "Container", "Created at", "Updated at", "Expires at" ]
-@items.includes(:parent).each do |item|
-  csv << [ item.name, item_url(item), (item.parent&.name || @account.name), item.created_at, item.updated_at, item.expires_at ]
-end

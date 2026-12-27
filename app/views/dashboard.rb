@@ -2,7 +2,7 @@
 # Views define `title`, and optionally `subtitle`, `icon`, `breadcrumb_template`, and
 # `action_template`.
 class Views::Dashboard < Views::Base
-  include Components::Account::Layout::Aliases
+  include Components::Shortcuts
 
   register_output_helper :local_time_ago
 

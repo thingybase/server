@@ -11,16 +11,12 @@ end
 gem 'rails', '~> 8.1.4'
 # Use Puma as the app server
 gem 'puma', '~> 7.2'
-# Build JSON APIs with ease. Read more: https://github.com/rails/jbuilder
-gem 'jbuilder', '~> 2.10'
 # Use Redis adapter to run Action Cable in production
 gem 'redis', '~> 5.0'
 # Use ActiveModel has_secure_password
 gem 'bcrypt', '~> 3.1.13'
 # Authorization logic
 gem 'pundit'
-# Form helper
-gem 'simple_form', '~> 5.0'
 
 # Validate password and token strengths based on entropy.
 gem 'strong_password'
@@ -50,8 +46,6 @@ gem "nilify_blanks", "~> 1.4"
 gem "active_record_union", "~> 1.4"
 # Converts GUIDs in the URLs into shorter ids
 gem "anybase", "~> 0.0.15"
-# View template for CSV files
-gem "csv_builder", "~> 2.1"
 
 # Content management
 # if sitepress_gem_path = ENV["SITEPRESS_GEM_PATH"]
@@ -112,12 +106,8 @@ end
 
 gem "stripe", "~> 19.3"
 
-# Resource-oriented rails controllers
-if oxidizer_peth = ENV["OXIDIZER_GEM_PATH"]
-  gem "oxidizer", path: oxidizer_peth
-else
-  gem "oxidizer", github: "rocketshipio/oxidizer", ref: "92b5a0a"
-end
+# RESTful route helpers
+gem "restomatic", "~> 1.0"
 
 # No-password login flow
 gem "nopassword", github: "rubymonolith/nopassword"

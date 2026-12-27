@@ -5,13 +5,14 @@ require "rails_helper"
 RSpec.describe "Pages", type: :request do
   Rails.application.reload_routes_unless_loaded
 
-  # Routes to pages that never worked. They're deleted as their controllers are ported.
-  BROKEN = %w[
+  # Pages that only make sense coming back from another service, and one that NoPassword
+  # has a route for but we don't use.
+  EXTERNAL = %w[
+    accounts/payments#show
+    google_authorizations#show
+    email_authentications#show
     email_authentications#edit
   ].freeze
-
-  # Pages that only make sense coming back from another service.
-  EXTERNAL = %w[accounts/payments#show google_authorizations#show email_authentications#show].freeze
 
   ROUTES = Rails.application.routes.routes.select do |route|
     route.verb.include?("GET") && route.defaults[:controller] &&
@@ -64,7 +65,6 @@ RSpec.describe "Pages", type: :request do
     next if EXTERNAL.include?(endpoint)
 
     it "loads #{path} (#{endpoint})" do
-      pending "never worked" if BROKEN.include?(endpoint)
       get path.gsub(/:(\w+)/) { value_for($1, route.defaults[:controller]) }
       expect(response.status).to be_in([ 200, 302 ])
     end

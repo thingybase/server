@@ -1,5 +1,5 @@
 # Tells somebody that they can see a borrowing list.
-class Views::LoanableListMailer::Approval < Views::Mailers::Base
+class Views::LoanableListMailer::Approval < Views::Base
   def initialize(member, approver)
     @member = member
     @approver = approver

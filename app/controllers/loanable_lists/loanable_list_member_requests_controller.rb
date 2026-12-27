@@ -17,7 +17,7 @@ module LoanableLists
       def icon = "heart"
 
       def view_template
-        a(href: loanable_list_access_request_path(@loanable_list), data_turbo_method: :post, class: "btn btn-primary") { "Request to view list" }
+        a(href: loanable_list_access_request_path(@loanable_list), data_turbo_method: :post, class: "btn btn-primary self-start") { "Request to view list" }
       end
     end
 

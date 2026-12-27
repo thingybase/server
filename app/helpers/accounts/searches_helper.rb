@@ -1,2 +1,0 @@
-module Accounts::SearchesHelper
-end

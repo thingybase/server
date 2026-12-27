@@ -1,5 +1,5 @@
 # Asks an account's owner if somebody can see their borrowing list.
-class Views::LoanableListMailer::Request < Views::Mailers::Base
+class Views::LoanableListMailer::Request < Views::Base
   def initialize(member_request)
     @member_request = member_request
   end
