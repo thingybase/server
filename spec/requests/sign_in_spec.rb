@@ -10,7 +10,7 @@ RSpec.describe "Sign in", type: :request do
 
     it "offers Google sign-in" do
       get new_session_path
-      expect(response.body).to include("/auth/google_oauth2")
+      expect(response.body).to include(google_authorization_path)
     end
 
     it "offers email sign-in" do

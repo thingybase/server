@@ -126,12 +126,8 @@ GEM
       cgi
       device_detector (>= 1)
       safely_block (>= 0.4)
-    anonymous_loader (0.1.7)
-      version_gem (~> 1.1, >= 1.1.19)
     anybase (0.0.15)
     ast (2.4.3)
-    auth-sanitizer (0.2.7)
-      version_gem (~> 1.1, >= 1.1.18)
     base64 (0.3.0)
     bcrypt (3.1.22)
     benchmark (0.5.0)
@@ -179,12 +175,6 @@ GEM
       railties (>= 6.1.0)
     faker (3.8.0)
       i18n (>= 1.8.11, < 2)
-    faraday (2.17.0)
-      faraday-net_http (>= 2.0, < 3.6)
-      json
-      logger
-    faraday-net_http (3.5.0)
-      net-http (~> 0.5)
     ffi (1.17.4-aarch64-linux-gnu)
     ffi (1.17.4-aarch64-linux-musl)
     ffi (1.17.4-arm-linux-gnu)
@@ -198,8 +188,6 @@ GEM
       rake
     globalid (1.5.0)
       activesupport (>= 6.1)
-    hashie (6.1.0)
-      logger
     http (5.3.1)
       addressable (~> 2.8)
       http-cookie (~> 1.0)
@@ -257,11 +245,6 @@ GEM
       drb (~> 2.0)
       prism (>= 1.5, < 3)
     msgpack (1.8.8)
-    multi_xml (0.9.1)
-      bigdecimal (>= 3.1, < 5)
-    net-http (0.11.1)
-      net-protocol (>= 0.3.0)
-      uri (>= 0.11.1)
     net-imap (0.7.0)
       date
       net-protocol
@@ -291,29 +274,6 @@ GEM
       racc (~> 1.4)
     nokogiri (1.20.0-x86_64-linux-musl)
       racc (~> 1.4)
-    oauth2 (2.1.0)
-      anonymous_loader (~> 0.1, >= 0.1.5)
-      auth-sanitizer (~> 0.2, >= 0.2.5)
-      faraday (>= 0.17.3, < 4.0)
-      jwt (>= 1.0, < 4.0)
-      logger (~> 1.2)
-      multi_xml (~> 0.5)
-      rack (>= 1.2, < 4)
-      snaky_hash (~> 2.0, >= 2.0.9)
-      version_gem (~> 1.1, >= 1.1.17)
-    omniauth (2.4.3)
-      hashie (>= 3.5.2)
-      logger
-      rack (>= 2.2.8)
-      rack-protection (>= 2.2.0)
-    omniauth-google-oauth2 (1.2.3)
-      jwt (>= 2.9.2, < 4)
-      oauth2 (~> 2.0)
-      omniauth (~> 2.0)
-      omniauth-oauth2 (~> 1.8)
-    omniauth-oauth2 (1.10.2)
-      oauth2 (>= 2.0.26, < 3)
-      omniauth (~> 2.3, >= 2.3.1)
     opengraphplus (0.1.17)
       activesupport (>= 7.0)
     parallel (2.3.0)
@@ -369,10 +329,6 @@ GEM
       rspec-rails (>= 3.0.0)
     racc (1.8.1)
     rack (3.2.9)
-    rack-protection (4.2.2)
-      base64 (>= 0.1.0)
-      logger (>= 1.6.0)
-      rack (>= 3.0.0, < 4)
     rack-session (2.1.2)
       base64 (>= 0.1.0)
       rack (>= 3.0.0)
@@ -504,9 +460,6 @@ GEM
       railties (>= 7.0)
       sitepress-core (= 4.1.1)
       sprockets-rails (>= 2.0.0)
-    snaky_hash (2.0.11)
-      hashie (>= 0.1.0, < 7)
-      version_gem (~> 1.1, >= 1.1.18)
     spring (4.7.0)
     spring-commands-rspec (1.0.4)
       spring (>= 0.9.1)
@@ -556,7 +509,6 @@ GEM
     uri (1.1.4)
     uri-builder (0.1.13)
     useragent (0.16.11)
-    version_gem (1.1.19)
     web-console (4.3.0)
       actionview (>= 8.0.0)
       bindex (>= 0.4.0)
@@ -604,8 +556,6 @@ DEPENDENCIES
   nilify_blanks (~> 1.4)
   nocheckout!
   nopassword!
-  omniauth
-  omniauth-google-oauth2
   opengraphplus
   oxidizer!
   pg (~> 1.5)

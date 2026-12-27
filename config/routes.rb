@@ -157,10 +157,11 @@ Rails.application.routes.draw do
   resources :users
   create :signup
 
-  resource :session
-  post "/auth/:provider/callback", to: 'sessions#create'
-  get "/auth/:provider/callback", to: 'sessions#create'
-  get "/auth/failure", to: 'sessions#failure'
+  resource :session, only: %i[new destroy]
+
+  nopassword GoogleAuthorizationsController
+  # Google only redirects back to addresses registered in its console, and this one is.
+  get "/auth/google_oauth2/callback", to: "google_authorizations#show", as: :google_authorization_callback
 
   sitepress_pages controller: :pages, root: true
 

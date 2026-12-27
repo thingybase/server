@@ -3,11 +3,7 @@ class SessionsController < ApplicationController
 
   include Superview::Actions
 
-  # The OAuth provider's form-post callback can't carry a Rails CSRF token,
-  # so authenticity verification is skipped for create only. OmniAuth's own
-  # request-phase CSRF protection still applies.
-  skip_before_action :verify_authenticity_token, only: :create
-  skip_before_action :authenticate_user, only: [:new, :create, :failure]
+  skip_before_action :authenticate_user, only: :new
   skip_after_action :verify_authorized
 
   before_action :set_authentication, only: :new
@@ -68,19 +64,8 @@ class SessionsController < ApplicationController
 
         hr(class: "border-base-content/10")
 
-        render OAuthLoginButton.new(url: "/auth/google_oauth2", label: "Continue with Google", icon: :google)
+        render OAuthLoginButton.new(url: google_authorization_path, label: "Continue with Google", icon: :google)
       end
-    end
-  end
-
-  def create
-    if user = User.find_or_create_from_auth_hash(auth_hash)
-      redirect_url = access_denied_url || launch_url
-      reset_session # Prevents session fixation attacks
-      self.current_user = user
-      redirect_to redirect_url
-    else
-      raise "Couldn't create user from auth hash"
     end
   end
 
@@ -88,20 +73,10 @@ class SessionsController < ApplicationController
     render phlex
   end
 
-  # OmniAuth redirects here when the provider rejects a sign in or the person cancels it.
-  def failure
-    redirect_to new_session_url, alert: "That didn't work. Try signing in again."
-  end
-
   def destroy
     reset_session
     redirect_to root_url
   end
-
-  protected
-    def auth_hash
-      request.env['omniauth.auth']
-    end
 
   private
     def set_authentication

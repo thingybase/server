@@ -17,9 +17,6 @@ gem 'jbuilder', '~> 2.10'
 gem 'redis', '~> 5.0'
 # Use ActiveModel has_secure_password
 gem 'bcrypt', '~> 3.1.13'
-# Authorization libraries
-gem 'omniauth'
-gem 'omniauth-google-oauth2'
 # Authorization logic
 gem 'pundit'
 # Form helper
