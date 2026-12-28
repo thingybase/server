@@ -13,6 +13,8 @@ module Items::Templates
       authorize @item
     end
 
+    before_action :require_room_for_items
+
     class New < Views::Dashboard
       attr_accessor :container, :form
 

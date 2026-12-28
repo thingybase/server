@@ -7,6 +7,17 @@ class AccountController < SuperviewController
       super
     end
 
+    # A `before_action` for pages that add items, after they've authorized. Accounts over the
+    # limit keep everything they have; they just can't add more.
+    def require_room_for_items
+      return if current_plan.items.enabled?
+
+      @created_item = created_item
+      render component(item_limit_view), status: :forbidden
+    end
+
+    def item_limit_view = Views::ItemLimit
+
     def account_containers
       policy_scope(@account.items.container)
     end

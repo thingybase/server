@@ -24,6 +24,8 @@ class Account < ApplicationRecord
     subscriptions.order("expires_at ASC").first
   end
 
+  # Safe to call again with the same Stripe subscription, like when somebody reloads the page
+  # Stripe sent them to.
   def subscribe_from_stripe!(stripe, **kwargs)
     # Stripe API versions after 2025-03 moved `current_period_end` off the
     # subscription onto its items; handle both shapes since webhook payloads
@@ -34,7 +36,9 @@ class Account < ApplicationRecord
       stripe.items.data.map(&:current_period_end).max
     end
 
-    subscriptions.create! **kwargs.merge(expires_at: Time.at(period_end))
+    subscriptions.find_or_create_by!(stripe_id: stripe.id) do |subscription|
+      subscription.assign_attributes(**kwargs, expires_at: Time.at(period_end))
+    end
   end
 
   def plan

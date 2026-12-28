@@ -11,6 +11,8 @@ module Accounts
       authorize @item
     end
 
+    before_action :require_room_for_items, only: %i[new create]
+
     class Index < Views::Dashboard
       attr_accessor :items
 

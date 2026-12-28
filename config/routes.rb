@@ -8,6 +8,10 @@ def batch_resources(resources_name, **kwargs)
 end
 
 Rails.application.routes.draw do
+  constraints host: "thingybase.com" do
+    get "(*path)", to: redirect(host: "www.thingybase.com")
+  end
+
   # Analytics
   constraints subdomain: "blazer" do
     mount Blazer::Engine, at: "/"
