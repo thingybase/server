@@ -8,6 +8,8 @@ module Moves
       authorize @movement_builder
     end
 
+    before_action :require_room_for_items
+
     class Form < DataForm
       def initialize(movement_builder, containers:, **)
         super(movement_builder, **)
@@ -31,6 +33,15 @@ module Moves
       end
     end
 
+    # Keeps the tabs, because items that already exist can still have labels.
+    class ItemLimit < BaseController::New
+      def view_template
+        super do
+          render Components::Items::LimitReached.new(@account)
+        end
+      end
+    end
+
     def create
       if save Form.new(@movement_builder, containers: @containers)
         redirect_to @movement_builder.movement, notice: "Moving label created"
@@ -38,5 +49,8 @@ module Moves
         unprocessable New
       end
     end
+
+    protected
+      def item_limit_view = ItemLimit
   end
 end

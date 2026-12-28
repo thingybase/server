@@ -47,9 +47,9 @@ RSpec.describe "Payments", type: :request do
   end
 
   describe "GET /accounts/:account_id/payment" do
-    def return_from_stripe(subscription:)
+    def return_from_stripe(subscription:, paid_for: account)
       allow(Stripe::Checkout::Session).to receive(:retrieve).with("cs_1")
-        .and_return(instance_double(Stripe::Checkout::Session, subscription: subscription))
+        .and_return(Stripe::Checkout::Session.construct_from(id: "cs_1", subscription: subscription, metadata: { account_id: paid_for.id.to_s }))
       allow(Stripe::Subscription).to receive(:retrieve).with("sub_1")
         .and_return(Stripe::Subscription.construct_from(id: "sub_1", current_period_end: expires_at.to_i))
       get account_payment_path(account, id: "cs_1")
@@ -68,6 +68,21 @@ RSpec.describe "Payments", type: :request do
     it "upgrades until the subscription ends" do
       return_from_stripe subscription: "sub_1"
       expect(account.subscription.expires_at).to eq(expires_at)
+    end
+
+    it "records the subscription once when the page is reloaded" do
+      2.times { return_from_stripe subscription: "sub_1" }
+      expect(account.subscriptions.pluck(:stripe_id)).to eq([ "sub_1" ])
+    end
+
+    it "won't upgrade with a payment for another account" do
+      return_from_stripe subscription: "sub_1", paid_for: create(:account, user: user)
+      expect(account.plan).to be_a(FreePlan)
+    end
+
+    it "can't find a payment for another account" do
+      return_from_stripe subscription: "sub_1", paid_for: create(:account, user: user)
+      expect(response).to have_http_status(:not_found)
     end
 
     it "doesn't upgrade people who didn't pay" do

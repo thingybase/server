@@ -6,6 +6,8 @@ module Accounts
     # `new` explains the upgrade, and `create` starts the checkout.
     skip_before_action :assign_created_checkout_session
 
+    before_action :require_checkout_for_account, only: :show
+
     class View < Views::Base
       FEATURES = [
         "Add up to 6 family members to find stuff and stay organized",
@@ -89,6 +91,11 @@ module Accounts
     end
 
     private
+      # Otherwise one payment could upgrade every account somebody has.
+      def require_checkout_for_account
+        raise ActiveRecord::RecordNotFound unless @checkout_session.metadata[:account_id] == @account.id.to_s
+      end
+
       def stripe_customer
         @stripe_customer ||= find_or_create_stripe_customer
       end

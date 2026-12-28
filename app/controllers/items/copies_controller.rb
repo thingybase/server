@@ -8,6 +8,8 @@ module Items
       authorize @item_copy
     end
 
+    before_action :require_room_for_items
+
     class Form < DataForm
       def view_template
         TextField :number_of_copies, type: :number

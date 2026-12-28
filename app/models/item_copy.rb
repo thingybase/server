@@ -4,6 +4,7 @@ class ItemCopy < ApplicationModel
   validates :number_of_copies, numericality: { only_integer: true, greater_than: 0 }
   validates :item, presence: true
   validate :copyable
+  validate :room_for_copies, if: :item
 
   delegate :account, :account_id, :user, :user=, to: :item
 
@@ -46,6 +47,13 @@ class ItemCopy < ApplicationModel
 
   def copyable
     errors.add(:item, "has already been copied") if copies.frozen?
+  end
+
+  def room_for_copies
+    limit = account.plan.items
+    return if Integer(number_of_copies, exception: false).to_i <= limit.remaining
+
+    errors.add(:number_of_copies, "can't be more than #{limit.remaining.clamp(0..)}, because your plan is limited to #{limit.maximum} items")
   end
 
   def persist_copy!
