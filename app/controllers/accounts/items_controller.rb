@@ -16,9 +16,6 @@ module Accounts
     class Index < Views::Dashboard
       attr_accessor :items
 
-      # Expiring within this long shows at the top of the page.
-      SOON = 30.days
-
       def subtitle = "#{pluralize @items.item.count, "item"} in #{pluralize @items.container.count, "container"}"
       def icon = "chest-open"
 
@@ -32,7 +29,7 @@ module Accounts
         shortcuts_template
         render Components::SearchField.new(placeholder: "Search #{@account.name}", url: account_search_path(@account))
         expiring_template
-        render Components::List::Items.new(@items.roots.container_then_item)
+        render Components::Items::List.new(@items.roots.container_then_item)
       end
 
       # A phone in the hand is a scanner and a label maker, so those come first on one.
@@ -40,28 +37,18 @@ module Accounts
       def shortcuts_template
         div(class: "flex flex-row gap-2 md:hidden") do
           template(data: { scan: true }) do
-            shortcut "Scan a label", account_search_path(@account), icon: "camera", data: { scan: true }
+            render Components::Tile::Tall.new("Scan a label", account_search_path(@account), icon: "camera", present: nil, data: { scan: true })
           end
-          shortcut "New label", new_account_label_path(@account), icon: "tags", data: { shell: "push" }
-        end
-      end
-
-      def shortcut(text, url, icon:, **)
-        a(href: url, class: "flex flex-1 flex-col items-start gap-3 rounded-box border border-base-300 p-4 font-medium active:bg-base-200", **) do
-          render Components::Icon.new(icon, class: "w-7")
-          plain text
+          render Components::Tile::Tall.new("New label", new_account_label_path(@account), icon: "tags")
         end
       end
 
       def expiring_template
-        expiring = @items.where(expires_at: ..SOON.from_now).order(:expires_at).includes(:parent)
+        expiring = @items.expiring_soon.includes(:parent)
         return if expiring.empty?
 
-        section(class: "flex flex-col gap-2") do
-          h2(class: "text-sm font-medium text-base-content/60") { "Use these soon" }
-          div(class: "rounded-box border border-base-300 px-4") do
-            expiring.each { |item| render Components::List::ItemCard.new(item:, is_parent_visible: true) }
-          end
+        Section("Use these soon") do
+          Panel { expiring.each { |item| render Components::Items::Row.new(item, parent: true) } }
         end
       end
     end
@@ -75,7 +62,7 @@ module Accounts
       def view_template
         render Components::Items::AddForm.new(@item)
         render Components::Items::Created.new(@created_item) if @created_item
-        render Components::List::Items.new(@items.roots.container_then_item)
+        render Components::Items::List.new(@items.roots.container_then_item)
 
         div do
           a(href: account_items_templates_path(@account), class: "btn btn-outline") { "Create item from a template..." }

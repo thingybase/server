@@ -41,11 +41,7 @@ class ItemsController < AccountController
     def expires_template
       plain @item.expires_at.to_date.to_fs(:long)
       whitespace
-      if @item.expires_at.past?
-        span(class: "badge badge-sm badge-error") { "Expired" }
-      elsif @item.expires_at < 30.days.from_now
-        span(class: "badge badge-sm badge-accent") { "Soon" }
-      end
+      render Components::Items::Expiry.new(@item, brief: true)
     end
 
     def toolbar_template(bar)
@@ -64,10 +60,10 @@ class ItemsController < AccountController
   end
 
   class Container < Show
-    def subtitle = Components::List::ItemCard.contents(@item)
+    def subtitle = @item.contents
 
     def view_template
-      render Components::List::Items.new(@item.children.container_then_item)
+      render Components::Items::List.new(@item.children.container_then_item)
     end
 
     def toolbar_template(bar)

@@ -39,7 +39,7 @@ module Accounts
       end
 
       def person(name, link, role, event, time, icon: "basketball-jersey")
-        render Components::List::Card.new(name, link, icon:) do |card|
+        render Components::Row.new(name, link, icon:) do |card|
           card.detail { role }
           card.detail do
             plain "#{event} "

@@ -28,7 +28,7 @@ module LoanableLists
       end
 
       def person(record, role, event, link = nil)
-        render Components::List::Card.new(record.user.name, link, icon: "mailer") do |card|
+        render Components::Row.new(record.user.name, link, icon: "mailer") do |card|
           card.detail { role }
           card.detail do
             plain "#{event} "

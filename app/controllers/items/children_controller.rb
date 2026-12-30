@@ -27,7 +27,7 @@ module Items
       def view_template
         render Components::Items::AddForm.new(@item)
         render Components::Items::Created.new(@created_item) if @created_item
-        render Components::List::Items.new(@items.container_then_item)
+        render Components::Items::List.new(@items.container_then_item)
 
         div do
           a(href: item_templates_path(@container), class: "btn btn-outline") { "Create item from a template..." }

@@ -15,7 +15,7 @@ class AccountsController < AccountController
     def view_template
       div do
         @accounts.each do |account|
-          render Components::List::Card.new(account.name, account) do |card|
+          render Components::Row.new(account.name, account) do |card|
             card.detail do
               plain "Created "
               local_time_ago account.created_at
@@ -45,7 +45,7 @@ class AccountsController < AccountController
     end
 
     def card(name, url, icon:, detail:)
-      render Components::List::Card.new(name, url, icon:) do |card|
+      render Components::Row.new(name, url, icon:) do |card|
         card.detail { detail }
       end
     end

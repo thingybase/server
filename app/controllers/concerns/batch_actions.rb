@@ -32,7 +32,7 @@ module BatchActions
     def item_template(item)
       label(class: "flex flex-row gap-4 items-center") do
         input(type: "checkbox", name: "batch[uids][]", value: item.uid, checked: model.selected?(item), class: "checkbox")
-        render Components::List::ItemCard.new(item:, link: false)
+        render Components::Items::Row.new(item, link: nil)
       end
     end
   end

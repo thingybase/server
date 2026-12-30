@@ -48,6 +48,21 @@ class Item < ApplicationRecord
   DEFAULT_CONTAINER_ICON_KEY = "folder".freeze
   DEFAULT_ITEM_ICON_KEY = "object".freeze
 
+  # Expiring within this long is worth a warning.
+  SOON = 30.days
+
+  # What has expired or will soon, the most pressing first.
+  scope :expiring_soon, -> { where(expires_at: ..SOON.from_now).order(:expires_at) }
+
+  def expiring_soon? = expires_at.present? && expires_at < SOON.from_now
+
+  # What a container holds, in words: "3 items, 1 container".
+  def contents
+    counts = { "item" => items_count, "container" => containers_count }.select { |_, count| count.positive? }
+    return "Empty" if counts.empty?
+    counts.map { |word, count| "#{count} #{word.pluralize(count)}" }.join(", ")
+  end
+
   def children
     ReadonlyAssociationDelegate.new(association: super, readonly: !container)
   end

@@ -24,8 +24,11 @@ class Views::Dashboard < Views::Base
 
   # The container to light in the sidebar: the one on the page, or the one that holds it.
   def current_container
-    return unless @item.is_a?(Item) && @item.persisted?
-    @item.container? ? @item : @item.parent
+    case [ @item, @container ]
+    in [ Item => item, _ ] if item.persisted? then item.container? ? item : item.parent
+    in [ _, Item => container ] if container.persisted? then container
+    else nil
+    end
   end
 
   def around_template

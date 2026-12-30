@@ -18,9 +18,9 @@ module Items
 
       def view_template
         div do
-          @item.self_and_ancestors.each { render Components::List::ItemCard.new(item: it) }
+          @item.self_and_ancestors.each { render Components::Items::Row.new(it) }
 
-          render Components::List::Card.new(@account.name, account_items_path(@account), icon: "chest-open") do |card|
+          render Components::Row.new(@account.name, account_items_path(@account), icon: "chest-open") do |card|
             card.detail do
               plain "Created "
               local_time_ago @account.created_at

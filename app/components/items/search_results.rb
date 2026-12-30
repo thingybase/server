@@ -11,9 +11,7 @@ class Components::Items::SearchResults < Components::Base
     if @search.empty?
       p { "Could not find anything matching “#{@search.phrase}” in #{@within}." }
     else
-      div do
-        @search.items.each { render Components::List::ItemCard.new(item: it, is_parent_visible: true) }
-      end
+      Panel { @search.items.each { |item| render Components::Items::Row.new(item, parent: true) } }
     end
   end
 end
