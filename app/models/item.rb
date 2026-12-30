@@ -6,17 +6,15 @@ class Item < ApplicationRecord
   #   Components::Account::Stats.new(account).broadcast_replace
   # end
 
-  # pg_search_scope :search_by_name,
-  #   against: :name,
-  #   using: {
-  #     trigram: {
-  #       threshold: 1.0,
-  #       word_similarity: true
-  #     },
-  #   }
-
+  # Finds items by the words in their name, whatever the order, punctuation or plural:
+  # "usbc cables" finds "USB-C cable". People say these out loud, so it has to forgive.
   def self.search_by_name(term)
-    where("name ILIKE ?", "%#{term}%")
+    words = term.to_s.downcase.scan(/[[:alnum:]]+/).map { it.length > 3 ? it.delete_suffix("s") : it }
+    return none if words.empty?
+
+    words.inject(all) do |scope, word|
+      scope.where("regexp_replace(lower(#{table_name}.name), '[^[:alnum:]]', '', 'g') LIKE ?", "%#{sanitize_sql_like(word)}%")
+    end
   end
 
   has_closure_tree dependent: :destroy

@@ -31,27 +31,27 @@ class DataForm < ApplicationForm
     end
 
     def around_template(&)
-      div class: "flex flex-col gap-1 max-w-md" do
+      div class: "flex flex-col gap-1.5 max-w-md" do
         yield
       end
     end
 
     def label(&content)
-      content ||= @label || @field.key.to_s.titleize
-      render @field.label(class: "font-bold") do
+      content ||= @label || @field.key.to_s.humanize
+      render @field.label(class: "text-sm font-medium") do
         render content
       end
     end
 
     def field(**)
-      render @field.input(class: "input input-bordered w-full", **)
+      render @field.input(class: "input w-full", **)
     end
 
     def hint(&content)
       content ||= @hint
       return unless content
 
-      render @field.label(class: "text-sm opacity-75") do
+      render @field.label(class: "text-sm text-base-content/60") do
         render content
       end
     end
@@ -93,7 +93,7 @@ class DataForm < ApplicationForm
     end
 
     def field
-      render @field.select(*@collection, class: "select select-bordered w-full")
+      render @field.select(*@collection, class: "select w-full")
     end
   end
 
@@ -104,7 +104,7 @@ class DataForm < ApplicationForm
       end
 
       def checkbox
-        render @field.checkbox(class: "checkbox")
+        render @field.checkbox(class: "checkbox checkbox-sm")
       end
 
       def label(&)
@@ -112,7 +112,7 @@ class DataForm < ApplicationForm
       end
 
       def view_template
-        render @field.label class: "flex flex-row gap-2" do
+        render @field.label class: "flex flex-row items-start gap-2.5 text-sm" do
           yield
         end
       end
@@ -137,8 +137,8 @@ class DataForm < ApplicationForm
 
     def view_template
       fieldset(class: "flex flex-col gap-1") do
-        legend(class: "font-bold") { @label }
-        div(class: "grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-4") do
+        legend(class: "mb-1.5 text-sm font-medium") { @label }
+        div(class: "grid grid-cols-5 gap-2 sm:grid-cols-8 lg:grid-cols-12") do
           @icons.each { icon_template(it) }
         end
         p(class: "text-sm text-error", role: "alert") { @field.errors.to_sentence.upcase_first } if @field.errors.any?
@@ -148,9 +148,9 @@ class DataForm < ApplicationForm
     def icon_template(icon)
       id = "#{@field.dom.id}_#{icon.key}"
 
-      div(class: "size-16") do
+      div(class: "aspect-square") do
         input(type: "radio", id:, name: @field.dom.name, value: icon.key, checked: @field.value == icon.key, class: "sr-only peer")
-        label(for: id, class: "card bg-base-200 shadow p-4 peer-checked:bg-accent peer-checked:scale-105 peer-focus-visible:ring hover:scale-105 transition hover:bg-base-300") do
+        label(for: id, class: "flex size-full cursor-pointer items-center justify-center rounded-field border border-transparent bg-base-200 p-3 transition-colors hover:bg-base-300 peer-checked:border-base-content peer-checked:bg-accent/40 peer-focus-visible:outline-2") do
           render Components::Icon.new(icon.key, class: "w-fit")
         end
       end
@@ -159,7 +159,7 @@ class DataForm < ApplicationForm
 
   def around_template(&form)
     super do
-      div class: "flex flex-col gap-4", &form
+      div class: "flex flex-col gap-5", &form
     end
   end
 end

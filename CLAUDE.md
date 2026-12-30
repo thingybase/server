@@ -19,7 +19,7 @@ Thingybase: organize, track & treasure your stuff. Users create **Accounts**, ad
 ## Controllers
 - Controllers subclass `AccountController` (pages inside an account) or `SuperviewController`, and spell out their actions: load and authorize records in `before_action`, `save Form.new(@record)` with Superform, and `unprocessable New` when that fails. `ItemsController` is the canonical shape.
 - Nested controllers share a base that loads and authorizes the parent: `Accounts::BaseController`, `Items::BaseController`, `Moves::BaseController`, `LoanableLists::BaseController`.
-- Superview assigns a controller's instance variables to a view's `attr_accessor`s. Views inherit `Views::Dashboard` (inside an account), `Views::Focused` (one job, no sidebar), or `Views::App` (public), and define `title`, and optionally `subtitle`, `icon`, `navigation_key`, `breadcrumb_template`, and `action_template`.
+- Superview assigns a controller's instance variables to a view's `attr_accessor`s. Views inherit `Views::Dashboard` (inside an account), `Views::Focused` (one job, no sidebar), or `Views::App` (public), and define `title`, and optionally `subtitle`, `icon`, `navigation_key`, `breadcrumb_template`, and `toolbar_template`.
 - Superform only assigns fields that the form renders.
 - **Views are Phlex classes nested inside the controller file** (`Show`, `Edit`, `Form`, plus variants like `ItemsController::Container` vs `::Item`), rendered with `layout: false`. Don't create separate view files for controller actions.
 - Deeply nest controller namespaces to mirror routes: `Items::BatchesController`, `Accounts::Payments`, `Items::Templates::ContainersController`.

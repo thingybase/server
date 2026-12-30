@@ -8,9 +8,9 @@ class Components::Items::LimitReached < Components::Base
   end
 
   def view_template
-    div(class: "card bg-base-200") do
+    div(class: "card border border-base-300") do
       div(class: "card-body items-start gap-4") do
-        h2(class: "card-title") { "#{@account.name} is full" }
+        h2(class: "text-lg font-semibold") { "#{@account.name} is full" }
         p { "Your plan is limited to #{pluralize @plan.items.maximum, "item"}, and you have #{@plan.items.quantity}. Everything you've added is safe, and you can still find, edit, move, and delete it." }
         p { "To add more, upgrade to Thingybase Home Plus or delete items you don't need." }
         LinkButton(new_account_payment_path(@account), :primary) { "Upgrade now →" } if @plan.upgrade

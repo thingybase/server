@@ -4,7 +4,6 @@ module Components::Shortcuts
     a(href: url, class: [ "btn", *modifiers.map { "btn-#{it}" }, grab(class:) ], **, &)
   end
 
-  def Menu(...) = render(Components::Menu.new(...))
   def DataView(...) = render(Components::DataView.new(...))
   def Breadcrumb(...) = render(Components::Breadcrumb.new(...))
   def Tab(...) = render(Components::Tab.new(...))

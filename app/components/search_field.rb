@@ -1,7 +1,8 @@
 class Components::SearchField < Components::Base
   include Phlex::Rails::Helpers::Request
 
-  def initialize(url: nil, autofocus: nil, value: nil, button: "Search", placeholder: "Search")
+  def initialize(url: nil, autofocus: nil, value: nil, placeholder: "Search", size: nil)
+    @size = size
     @url = url
     @value = value
     @autofocus = autofocus
@@ -15,11 +16,9 @@ class Components::SearchField < Components::Base
   def view_template
     # The margins and padding are set to 0 because the browser is inexplicable
     # adding `margin-block-end` to the end of a form.
-    form(action: @url, method: :get, 'data-turbo-method': :get, class: "m-0 p-0 flex flex-row") do
-      div(class: "join") do
-        input(type: :text, name: "search", value: @value, class: "input input-bordered join-item", autofocus: @autofocus, placeholder: @placeholder)
-        input(type: :submit, class: "btn join-item", value: "Search") if @button
-      end
+    form(action: @url, method: :get, 'data-turbo-method': :get, class: "m-0 p-0 flex flex-row w-full") do
+      input(type: :search, name: "search", value: @value, class: [ "input w-full", ("input-sm" if @size == :sm), ("max-w-md" unless @size) ],
+        autofocus: @autofocus, placeholder: @placeholder, aria_label: @placeholder)
     end
   end
 end

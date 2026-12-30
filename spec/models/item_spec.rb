@@ -122,16 +122,22 @@ RSpec.describe Item, type: :model do
       it { is_expected.to_not include(hood, nikon, ew) }
     end
 
+    context "said out loud, without the punctuation or in another order" do
+      let(:term) { "hoods nikon hb35" }
+      it { is_expected.to contain_exactly(nikon) }
+    end
+
     context "hood" do
       let(:term) { "hood" }
       it { is_expected.to include(hood, nikon, ew) }
       it { is_expected.to_not include(hook) }
     end
 
+    # A plural finds the singular: people ask for "hoods" when the label says "hood".
     context "hoods" do
       let(:term) { "hoods" }
-      it { is_expected.to be_empty }
-      it { is_expected.to_not include(hood, nikon, ew, hook) }
+      it { is_expected.to include(hood, nikon, ew) }
+      it { is_expected.to_not include(hook) }
     end
   end
 end

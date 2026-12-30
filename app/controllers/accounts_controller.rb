@@ -83,8 +83,10 @@ class AccountsController < AccountController
           a(href: accounts_path, class: "link") { "Switch accounts" }
           a(href: session_path, data_turbo_method: :delete, class: "link") { "Sign out" }
 
-          h3(class: "card-title") { "Export" }
-          p { "Save everything for safe keeping" }
+          hgroup(class: "mt-4") do
+            h3(class: "font-semibold") { "Export" }
+            p(class: "text-sm text-base-content/60") { "Save everything for safe keeping" }
+          end
           a(href: account_items_path(@account, format: :csv), class: "link") { "Export items to spreadsheet" }
         end
 
@@ -111,10 +113,12 @@ class AccountsController < AccountController
     end
 
     def panel(title, subtitle = nil, class: nil)
-      div(class: [ "card bg-base-200", grab(class:) ]) do
+      div(class: [ "card border border-base-300", grab(class:) ]) do
         div(class: "card-body") do
-          h3(class: "card-title") { title }
-          p(class: "opacity-75") { subtitle } if subtitle
+          hgroup do
+            h3(class: "font-semibold") { title }
+            p(class: "text-sm text-base-content/60") { subtitle } if subtitle
+          end
           yield
         end
       end

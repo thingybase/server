@@ -13,7 +13,7 @@ class Components::Menu < Components::Base
 
     details(class: "dropdown dropdown-end") do
       summary(class: "btn") { @title }
-      ul(class: "p-2 shadow menu dropdown-content bg-base-100 rounded-box w-52 z-[1]") do
+      ul(class: "menu dropdown-content z-10 mt-1 w-52 rounded-box border border-base-300 bg-base-100 p-1 shadow-lg shadow-black/5") do
         @items.each do |item|
           li(class: "dropdown-item", &item)
         end

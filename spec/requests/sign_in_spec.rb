@@ -15,7 +15,7 @@ RSpec.describe "Sign in", type: :request do
 
     it "offers email sign-in" do
       get new_session_path
-      expect(response.body).to include("Enter your email address")
+      expect(response.body).to include("Continue with email")
     end
   end
 

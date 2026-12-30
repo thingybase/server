@@ -11,6 +11,8 @@ class AccountController < SuperviewController
     # limit keep everything they have; they just can't add more.
     def require_room_for_items
       return if current_plan.items.enabled?
+      # Said out loud by Siri, which asks for something other than a page.
+      return render(plain: "Your account is full. Open Thingybase to upgrade or make room.", status: :forbidden) unless request.format.html?
 
       @created_item = created_item
       render component(item_limit_view), status: :forbidden

@@ -23,9 +23,9 @@ class LoanableItemsController < AccountController
       end
     end
 
-    def action_template
-      LinkButton(item_path(@loanable_item.item)) { "View item" }
-      delete(@loanable_item, confirm: "Remove this from the borrowing list? The item won't be deleted.", class: "btn btn-outline") { "Remove from borrowing list" } if policy(@loanable_item).destroy?
+    def toolbar_template(bar)
+      bar.action "View item", item_path(@loanable_item.item), icon: "shippingbox"
+      bar.more "Remove from borrowing list", @loanable_item, icon: "trash", method: :delete, confirm: "Remove this from the borrowing list? The item won't be deleted." if policy(@loanable_item).destroy?
     end
 
     def view_template

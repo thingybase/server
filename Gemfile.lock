@@ -6,6 +6,13 @@ GIT
       zeitwerk (~> 2.0)
 
 GIT
+  remote: https://github.com/hyperkitapp/hyperkit.git
+  revision: 908fa656ba26a41ece9c5f58ed8efd528f1bb839
+  glob: ruby/*.gemspec
+  specs:
+    hyperkit-ruby (0.45.0)
+
+GIT
   remote: https://github.com/rubymonolith/nocheckout.git
   revision: 6194f17fae67499d070f986bc752d3e01dd98578
   specs:
@@ -534,6 +541,7 @@ DEPENDENCIES
   csv
   factory_bot_rails
   faker
+  hyperkit-ruby!
   importmap-rails
   local_time
   matrix (~> 0.4.2)

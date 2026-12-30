@@ -16,16 +16,53 @@ module Accounts
     class Index < Views::Dashboard
       attr_accessor :items
 
-      def subtitle = "All the items you want to track"
+      # Expiring within this long shows at the top of the page.
+      SOON = 30.days
+
+      def subtitle = "#{pluralize @items.item.count, "item"} in #{pluralize @items.container.count, "container"}"
       def icon = "chest-open"
 
-      def action_template
-        LinkButton(new_account_item_path(@account), :primary) { "+ Add items" }
-        LinkButton(new_account_items_batch_path(@account)) { "Select..." }
+      def toolbar_template(bar)
+        bar.primary "Add items", new_account_item_path(@account)
+        bar.action "Select", new_account_items_batch_path(@account), icon: "checkmark.circle"
+        bar.scan account_search_path(@account)
       end
 
       def view_template
+        shortcuts_template
+        render Components::SearchField.new(placeholder: "Search #{@account.name}", url: account_search_path(@account))
+        expiring_template
         render Components::List::Items.new(@items.roots.container_then_item)
+      end
+
+      # A phone in the hand is a scanner and a label maker, so those come first on one.
+      # Scan waits in a template that `native.js` opens where there's a camera.
+      def shortcuts_template
+        div(class: "flex flex-row gap-2 md:hidden") do
+          template(data: { scan: true }) do
+            shortcut "Scan a label", account_search_path(@account), icon: "camera", data: { scan: true }
+          end
+          shortcut "New label", new_account_label_path(@account), icon: "tags", data: { shell: "push" }
+        end
+      end
+
+      def shortcut(text, url, icon:, **)
+        a(href: url, class: "flex flex-1 flex-col items-start gap-3 rounded-box border border-base-300 p-4 font-medium active:bg-base-200", **) do
+          render Components::Icon.new(icon, class: "w-7")
+          plain text
+        end
+      end
+
+      def expiring_template
+        expiring = @items.where(expires_at: ..SOON.from_now).order(:expires_at).includes(:parent)
+        return if expiring.empty?
+
+        section(class: "flex flex-col gap-2") do
+          h2(class: "text-sm font-medium text-base-content/60") { "Use these soon" }
+          div(class: "rounded-box border border-base-300 px-4") do
+            expiring.each { |item| render Components::List::ItemCard.new(item:, is_parent_visible: true) }
+          end
+        end
       end
     end
 

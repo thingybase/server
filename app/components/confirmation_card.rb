@@ -16,7 +16,7 @@ class Components::ConfirmationCard < Components::Base
   def actions(&) = div(class: "grid grid-cols-2 gap-4", &)
 
   def view_template(&)
-    div(class: "w-full max-w-prose flex flex-col gap-8") do
+    div(class: "w-full max-w-md flex flex-col gap-6") do
       yield self if block_given?
     end
   end

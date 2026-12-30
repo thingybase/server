@@ -7,6 +7,7 @@ class Views::Layouts::Base < Components::Base
   include Phlex::Rails::Helpers::Request
 
   register_value_helper :open_graph_meta_tags
+  register_output_helper :hyperkit_meta_tags
 
   def initialize(title: "Thingybase")
     @title = title
@@ -25,6 +26,9 @@ class Views::Layouts::Base < Components::Base
         csp_meta_tag
         csrf_meta_tags
         stylesheet_link_tag "tailwind", "data-turbo-track": "reload"
+        # Hides what the native apps draw themselves. Does nothing in a browser.
+        stylesheet_link_tag "hyperkit/shell", "data-turbo-track": "reload"
+        hyperkit_meta_tags
         javascript_importmap_tags
         script(defer: true, data_domain: "thingybase.com", src: "https://plausible.io/js/script.js") if Rails.env.production?
         raw open_graph_meta_tags
@@ -36,7 +40,8 @@ class Views::Layouts::Base < Components::Base
 
       body do
         license_notice_template if unlicensed_use?
-        main(&content)
+        # The padding keeps pages clear of the native apps' tab bar. It's 0 in a browser.
+        main(style: "padding-bottom: var(--shell-inset-bottom, 0px)", &content)
       end
     end
   end

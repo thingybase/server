@@ -21,8 +21,8 @@ module Labels
         render Components::Items::Breadcrumb.new(@label.item) { "Label" }
       end
 
-      def action_template
-        LinkButton(url_for(format: :pdf), :primary) { "Print" }
+      def toolbar_template(bar)
+        bar.primary "Print", url_for(format: :pdf), icon: "printer", present: nil, data: { label_tape: LabelGenerator::TAPE }
       end
 
       def view_template

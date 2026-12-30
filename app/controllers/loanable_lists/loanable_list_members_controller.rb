@@ -8,8 +8,8 @@ module LoanableLists
 
       def breadcrumb_template = crumbs("People")
 
-      def action_template
-        LinkButton(new_loanable_list_member_path(@loanable_list), :primary) { "+ Invite people" }
+      def toolbar_template(bar)
+        bar.primary "Invite people", new_loanable_list_member_path(@loanable_list)
       end
 
       def view_template

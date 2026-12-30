@@ -7,12 +7,12 @@ class Components::PageTitle < Components::Base
 
   def view_template
     div class: "flex flex-col" do
-      h1(class: "font-semibold text-4xl flex flex-row items-center") do
-        render Icon.new(@icon, class: "w-10 mr-3") if @icon
-        render @title
+      h1(class: "flex flex-row items-center gap-3 text-2xl font-semibold tracking-tight text-balance md:text-3xl") do
+        render Icon.new(@icon, class: "w-7 md:w-8") if @icon
+        span { render @title }
       end
       if @subtitle
-        h2(class: "text-xl my-2 opacity-75") { render @subtitle }
+        p(class: "mt-1 text-base-content/60") { render @subtitle }
       end
     end
   end

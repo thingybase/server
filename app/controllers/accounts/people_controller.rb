@@ -15,9 +15,9 @@ module Accounts
       def title = "People"
       def subtitle = "Control who can help organize or find stuff in the #{@account.name} account"
 
-      def action_template
-        LinkButton(new_account_person_path(@account), :primary) { "+ Add people" }
-        LinkButton(new_account_invitation_path(@account)) { "Invite by email" }
+      def toolbar_template(bar)
+        bar.primary "Add people", new_account_person_path(@account)
+        bar.action "Invite by email", new_account_invitation_path(@account), icon: "envelope"
       end
 
       def view_template
