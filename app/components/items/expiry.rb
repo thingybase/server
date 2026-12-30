@@ -7,15 +7,16 @@ class Components::Items::Expiry < Components::Base
 
   def initialize(item, brief: false)
     @expires_at = item.expires_at
+    @expired = item.expired?
     @soon = item.expiring_soon?
     @brief = brief
   end
 
   def view_template
-    if @expires_at.past?
+    if @expired
       Badge(:error) { @brief ? "Expired" : "Expired #{time_ago_in_words @expires_at} ago" }
     elsif @soon
-      Badge(:accent) { @brief ? "Soon" : "Expires in #{time_ago_in_words @expires_at}" }
+      Badge(:accent) { @brief ? "Soon" : (@expires_at.to_date == Date.current ? "Expires today" : "Expires in #{time_ago_in_words @expires_at}") }
     elsif !@brief
       span(class: "text-sm text-base-content/60") { "Expires #{@expires_at.to_date.to_fs(:long)}" }
     end

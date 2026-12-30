@@ -82,7 +82,8 @@ class Components::Sidebar < Components::Base
   # Every room, shelf and box, each inside the one that holds it. One query: the
   # containers grouped by what they're in.
   def containers_template
-    @tree = @account.items.where(container: true).order(:name).group_by(&:parent_id)
+    @tree = @account.items.where(container: true).order(:name)
+      .select(:id, :uuid, :name, :parent_id, :icon_key, :container, :items_count, :containers_count).group_by(&:parent_id)
     @open = path_to(@container)
 
     div(class: "flex flex-col gap-px") do

@@ -35,6 +35,14 @@ RSpec.describe "Whereabouts", type: :request do
       expect(response.body).to end_with("There are more. Search in Thingybase to see them all.")
     end
 
+    it "looks in the account that was used last when there are several" do
+      other = create(:account, user: user, name: "Cabin")
+      other.update_columns(updated_at: 1.year.ago)
+      account.touch
+      get "/launch/search", params: { search: "cables" }
+      expect(response).to redirect_to(account_search_url(account, search: "cables"))
+    end
+
     it "is reached without knowing the account" do
       get "/launch/search", params: { search: "cables" }
       expect(response).to redirect_to(account_search_url(account, search: "cables"))

@@ -9,11 +9,12 @@
 #   end
 class Components::Row < Components::Base
   # `present` is how the native apps open the link, like "push" for a new screen.
-  def initialize(title, link = nil, icon: nil, present: nil)
+  # Anything else goes on the link, like `data: { turbo_method: :delete }`.
+  def initialize(title, link = nil, icon: nil, present: nil, **attributes)
     @title = title
     @link = link
     @icon = icon
-    @present = present
+    @attributes = mix({ class: "after:absolute after:inset-0", data: { shell: present } }, attributes)
     @details = []
   end
 
@@ -50,7 +51,7 @@ class Components::Row < Components::Base
   def title_template
     # The whole row is the link. Links in the details sit above it.
     return plain(@title) unless @link
-    link_to(@link, class: "after:absolute after:inset-0", data: { shell: @present }) { @title }
+    link_to(@link, **@attributes) { @title }
   end
 
   def details_template

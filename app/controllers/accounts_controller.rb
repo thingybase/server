@@ -54,7 +54,7 @@ class AccountsController < AccountController
   class Show < Views::Dashboard
     include SuperfeatureHelper
 
-    def subtitle = "Settings, configuration, and more for your account"
+    def subtitle = "#{pluralize @account.items.count, "thing"}, #{pluralize @account.members.count, "person"}"
     def icon = "dashboard-gauge"
     def navigation_key = "Dashboard"
 
@@ -67,37 +67,29 @@ class AccountsController < AccountController
     def view_template
       turbo_stream_from @account
 
-      div(class: "grid gap-4 grid-cols-1 md:grid-cols-3") do
-        upgrade_template if @account.plan.upgrade
+      upgrade_template if @account.plan.upgrade
 
-        render Components::Account::Stats.new(@account)
-
-        panel "Items", "Organize stuff into rooms, shelves, and containers so you can find it all later", class: "md:col-span-2" do
-          p { "You have a total of #{pluralize @account.items.count, "item"} in your account." }
-          a(href: account_items_path(@account), class: "link") { "View items" }
+      Section("Account") do
+        Panel do
+          Row("Items", account_items_path(@account), icon: "chest-open") { |row| row.detail { "Rooms, shelves and boxes, and what's in them" } }
+          Row("People", account_people_path(@account), icon: "basketball-jersey") { |row| row.detail { "Who else can find and add things" } }
+          Row("Account settings", [ :edit, @account ], icon: "gears")
+          Row("Export to a spreadsheet", account_items_path(@account, format: :csv), icon: "sheets", data: { turbo: false }) { |row| row.detail { "Everything, for safe keeping" } }
         end
+      end
 
-        panel "Settings", "Configure your profile and accounts", class: "row-span-2" do
-          show(@current_user, class: "link") { "Personal settings" }
-          edit(@account, class: "link") { "Account settings" }
-          a(href: accounts_path, class: "link") { "Switch accounts" }
-          a(href: session_path, data_turbo_method: :delete, class: "link") { "Sign out" }
-
-          hgroup(class: "mt-4") do
-            h3(class: "font-semibold") { "Export" }
-            p(class: "text-sm text-base-content/60") { "Save everything for safe keeping" }
-          end
-          a(href: account_items_path(@account, format: :csv), class: "link") { "Export items to spreadsheet" }
+      Section("Try these") do
+        Panel do
+          Row(@account.move ? "Your move" : "Start a move", account_move_path(@account), icon: "dolly-cart") { |row| row.detail { "Pack boxes and track where they end up" } }
+          Row(@account.loanable_list ? "Your borrowing list" : "Make a borrowing list", account_loanable_list_path(@account), icon: "heart") { |row| row.detail { "Lend things out and get them back" } }
         end
+      end
 
-        panel "People", "Organize better with a team" do
-          p { "You have a total of #{pluralize @account.members.count, "person"} in your account." }
-          a(href: account_people_path(@account), class: "link") { "Manage people" }
-        end
-
-        panel "Preview features", "Try features before they're fully baked" do
-          a(href: account_move_path(@account), class: "link") { @account.move ? "View move" : "Start a move" }
-          a(href: account_loanable_list_path(@account), class: "link") { @account.loanable_list ? "View borrowing list" : "Create a borrowing list" }
+      Section("You") do
+        Panel do
+          Row("Personal settings", @current_user, icon: "business-contact")
+          Row("Switch accounts", accounts_path, icon: "home")
+          Row("Sign out", session_path, icon: "door-opened", data: { turbo_method: :delete })
         end
       end
     end
@@ -106,21 +98,12 @@ class AccountsController < AccountController
       current = @account.plan
       upgrade = current.upgrade
 
-      panel "Upgrade to Thingybase Home Plus", class: "md:col-span-3" do
-        p { "You'll be able to manage #{feature_maximum upgrade.items, "items"} (currently you have a maximum of #{feature_maximum current.items, "items"}) and get to support the development and sustainability of Thingybase." }
-        div { LinkButton(new_account_payment_path(@account), :primary) { "Upgrade now →" } }
-      end
-    end
-
-    def panel(title, subtitle = nil, class: nil)
-      div(class: [ "card border border-base-300", grab(class:) ]) do
-        div(class: "card-body") do
-          hgroup do
-            h3(class: "font-semibold") { title }
-            p(class: "text-sm text-base-content/60") { subtitle } if subtitle
-          end
-          yield
+      Panel(class: "flex flex-col items-start gap-3 py-4 md:flex-row md:items-center md:gap-6") do
+        div(class: "flex-1") do
+          h2(class: "font-medium") { "Upgrade to Thingybase Home Plus" }
+          p(class: "text-sm text-base-content/60") { "Keep #{feature_maximum upgrade.items, "items"} instead of #{feature_maximum current.items, "items"}, and keep Thingybase going." }
         end
+        LinkButton(new_account_payment_path(@account), :primary) { "Upgrade" }
       end
     end
   end

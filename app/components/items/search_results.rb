@@ -8,10 +8,13 @@ class Components::Items::SearchResults < Components::Base
   def view_template
     return if @search.phrase.blank?
 
-    if @search.empty?
+    # Loaded once, with what each is kept in.
+    items = @search.items.includes(:parent).sort_by { it.name.downcase }
+
+    if items.empty?
       p { "Could not find anything matching “#{@search.phrase}” in #{@within}." }
     else
-      Panel { @search.items.each { |item| render Components::Items::Row.new(item, parent: true) } }
+      Panel { items.each { |item| render Components::Items::Row.new(item, parent: true) } }
     end
   end
 end

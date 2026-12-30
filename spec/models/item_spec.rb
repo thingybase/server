@@ -139,5 +139,65 @@ RSpec.describe Item, type: :model do
       it { is_expected.to include(hood, nikon, ew) }
       it { is_expected.to_not include(hook) }
     end
+
+    context "plurals that aren't just an s" do
+      let!(:box) { create(:item, name: "Box of cables") }
+      let!(:battery) { create(:item, name: "AA Battery") }
+
+      context "boxes" do
+        let(:term) { "boxes" }
+        it { is_expected.to include(box) }
+      end
+
+      context "batteries" do
+        let(:term) { "batteries" }
+        it { is_expected.to include(battery) }
+      end
+    end
+
+    context "names with accents" do
+      let!(:creme) { create(:item, name: "Crème brûlée torch") }
+      let(:term) { "crème" }
+      it { is_expected.to include(creme) }
+    end
+  end
+
+  describe "expiring" do
+    subject { build(:item, expires_at:) }
+
+    context "earlier today" do
+      let(:expires_at) { Time.current.beginning_of_day }
+      it { is_expected.to_not be_expired }
+      it { is_expected.to be_expiring_soon }
+    end
+
+    context "yesterday" do
+      let(:expires_at) { 1.day.ago }
+      it { is_expected.to be_expired }
+    end
+
+    context "next year" do
+      let(:expires_at) { 1.year.from_now }
+      it { is_expected.to_not be_expiring_soon }
+    end
+
+    context "never" do
+      let(:expires_at) { nil }
+      it { is_expected.to_not be_expired }
+    end
+  end
+
+  describe "#contents" do
+    subject { build(:item, container: true, items_count:, containers_count:).contents }
+    let(:items_count) { 0 }
+    let(:containers_count) { 0 }
+
+    it { is_expected.to eq "Empty" }
+
+    context "with things inside" do
+      let(:items_count) { 3 }
+      let(:containers_count) { 1 }
+      it { is_expected.to eq "3 items, 1 container" }
+    end
   end
 end

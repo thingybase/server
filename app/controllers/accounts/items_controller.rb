@@ -16,7 +16,10 @@ module Accounts
     class Index < Views::Dashboard
       attr_accessor :items
 
-      def subtitle = "#{pluralize @items.item.count, "item"} in #{pluralize @items.container.count, "container"}"
+      def subtitle
+        containers = @items.container.count
+        [ pluralize(@items.item.count, "item"), (pluralize(containers, "container") if containers.positive?) ].compact.join(" in ")
+      end
       def icon = "chest-open"
 
       def toolbar_template(bar)

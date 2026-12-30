@@ -16,6 +16,25 @@ RSpec.describe "Account sidebar", type: :request do
       expect(page.css("nav a[data-sidebar-row]").map(&:text)).to eq([ "Garage" ])
     end
 
+    it "folds a container's containers under it" do
+      create(:item, account: account, user: user, name: "Shelf", container: true, parent: garage)
+      get account_sidebar_path(account)
+      expect(page.css("nav details a[data-sidebar-row]").map(&:text)).to eq([ "Garage", "Shelf" ])
+    end
+
+    it "opens the tree down to the container on the page" do
+      shelf = create(:item, account: account, user: user, name: "Shelf", container: true, parent: garage)
+      create(:item, account: account, user: user, name: "Bin", container: true, parent: shelf)
+      get item_path(shelf)
+      expect(page.css("aside details[open] > summary a").map(&:text)).to eq([ "Garage", "Shelf" ])
+    end
+
+    it "leaves things that aren't containers out" do
+      create(:item, account: account, user: user, name: "Drill", parent: garage)
+      get account_sidebar_path(account)
+      expect(page.css("nav a[data-sidebar-row]").map(&:text)).to eq([ "Garage" ])
+    end
+
     it "is the sidebar, not a page with one beside it" do
       get account_sidebar_path(account)
       expect(page.at_css("[data-shell-sidebar], [data-shell-pane], [data-shell-tabs]")).to be_nil
