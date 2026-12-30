@@ -18,6 +18,8 @@ Rails.application.routes.draw do
   end
 
   nopassword EmailAuthenticationsController
+  # Apple reads this to learn which links open in the native apps.
+  get ".well-known/apple-app-site-association", to: "apple_app_site_associations#show"
   # QR codes on labels go here, so these have to work forever. Labels printed before June 20, 2020
   # have the first URL, and ones printed after have the second.
   with_options to: "labels/scans#show", label_id: UuidField::GUID_REGEXP do
@@ -72,7 +74,8 @@ Rails.application.routes.draw do
     nest :loanable_list
     nest :items
     nest do
-      show :search
+      show :search, :sidebar
+      resources :labels, only: %i[new create]
       resources :people, only: %i[index new]
       resources :invitations, only: %i[new create]
       resources :member_requests, only: %i[new create]
@@ -99,7 +102,7 @@ Rails.application.routes.draw do
   end
 
   get "/launch", to: "launches#show"
-  get "/launch/:destination", to: "launches#show", constraints: { destination: /profile|account|items|people|move/ }
+  get "/launch/:destination", to: "launches#show", constraints: { destination: /profile|account|items|people|move|search|label/ }
 
   resources :invitations, only: %i[show edit update destroy] do
     nest do

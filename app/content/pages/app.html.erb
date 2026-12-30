@@ -1,0 +1,72 @@
+---
+title: Thingybase for iPhone, iPad, and Mac
+layout: landing
+---
+
+<section class="hero-lg gap-4 md:gap-12">
+  <div class="flex max-w-lg flex-col gap-6">
+    <hgroup class="flex flex-col gap-2">
+      <h1 class="text-5xl font-bold tracking-tight md:text-6xl">Thingybase for iPhone, iPad, and Mac</h1>
+      <h2 class="text-2xl">Everything you own, in your pocket and on your desk</h2>
+    </hgroup>
+    <div class="prose">
+      <p>The app opens straight to your stuff. Rooms, boxes, and everything in them are a tap away, and it looks and moves like the rest of your phone.</p>
+    </div>
+    <p class="text-base-content/60">In testing now. Coming to the App Store.</p>
+    <%= link_to "Start organizing →", launch_path, class: "btn btn-primary btn-lg self-start", role: "button" %>
+  </div>
+  <div class="flex flex-row items-end justify-center gap-4">
+    <%= image_tag "apps/items.png", alt: "A home's rooms and loose items in Thingybase on an iPhone", class: "h-auto max-h-[36rem] w-1/2 max-w-64 rounded-[2rem] border border-base-300 md:rounded-[2.5rem]" %>
+    <%= image_tag "apps/iphone.png", alt: "The Garage, holding a metal shelf, a bike pump, a cordless drill and an extension cord", class: "mb-8 h-auto max-h-[36rem] w-1/2 max-w-64 rounded-[2rem] border border-base-300 md:rounded-[2.5rem]" %>
+  </div>
+</section>
+
+<section class="hero-lg bg-yellow-400 text-neutral-800">
+  <div class="flex max-w-lg flex-col gap-2">
+    <hgroup class="mb-4">
+      <h2 class="text-4xl font-bold">Tap Print. That's it.</h2>
+      <h3 class="text-2xl">A label comes out, cut to size</h3>
+    </hgroup>
+    <div class="prose text-neutral-800">
+      <p>Pick your label printer once. After that, Print means print: no dialog, no paper sizes, no preview to dismiss. The label is on the tape before you've put your phone down.</p>
+      <p>It works with label printers that speak AirPrint. This one came out of a Brother QL on a roll of 62mm tape.</p>
+    </div>
+  </div>
+  <%= image_tag "apps/label.jpg", alt: "A printed label that says Cordless drill, with a QR code", class: "h-auto w-full max-w-xl rounded-box", loading: "lazy" %>
+</section>
+
+<section class="hero-lg">
+  <%= component :vector, key: "illustrations/magic-labels.svg" %>
+  <div class="flex max-w-lg flex-col gap-2">
+    <hgroup class="mb-4">
+      <h2 class="text-4xl font-bold">Scan a box, see inside</h2>
+      <h3 class="text-2xl">Without opening it</h3>
+    </hgroup>
+    <div class="prose">
+      <p>Tap Scan and point your phone at a label. The app opens to that box and lists what's in it.</p>
+      <p>Your phone's own camera works too: scan a label from the lock screen and it opens Thingybase to the right place.</p>
+    </div>
+  </div>
+</section>
+
+<section class="hero-lg bg-base-200">
+  <div class="flex max-w-lg flex-col gap-2">
+    <hgroup class="mb-4">
+      <h2 class="text-4xl font-bold">Room to work on iPad and Mac</h2>
+      <h3 class="text-2xl">Your rooms down the side, their contents beside them</h3>
+    </hgroup>
+    <div class="prose">
+      <p>On a bigger screen your rooms sit in a sidebar. Pick one and what's in it opens beside it, so sorting out the garage is a few taps instead of a lot of going back.</p>
+      <p>It's the same account everywhere. Add something on your phone in the attic and it's on the Mac when you come back down.</p>
+    </div>
+  </div>
+  <%= image_tag "apps/ipad.png", alt: "Thingybase on an iPad, with rooms in a sidebar and the Kitchen open beside it", class: "h-auto max-h-[40rem] w-auto max-w-full rounded-[1.5rem] border border-base-300", loading: "lazy" %>
+</section>
+
+<section class="container-lg mx-auto items-center text-center">
+  <hgroup>
+    <h2 class="text-4xl font-bold">Start with the website today</h2>
+    <h3 class="text-2xl">Everything you add will be in the apps when they land</h3>
+  </hgroup>
+  <%= link_to "Start organizing →", launch_path, class: "btn btn-primary btn-lg", role: "button" %>
+</section>

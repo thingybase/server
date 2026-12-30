@@ -40,7 +40,7 @@ class Components::Card < Components::Base
     end
   end
 
-  def initialize(class: "bg-base-200 md:col-span-2")
+  def initialize(class: "border border-base-300 md:col-span-2")
     @class = grab(class:)
   end
 

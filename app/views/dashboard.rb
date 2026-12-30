@@ -1,6 +1,6 @@
 # Layout for pages inside an account: sidebar, title, action buttons, then content.
 # Views define `title`, and optionally `subtitle`, `icon`, `breadcrumb_template`, and
-# `action_template`.
+# `toolbar_template`.
 class Views::Dashboard < Views::Base
   include Components::Shortcuts
 
@@ -18,25 +18,30 @@ class Views::Dashboard < Views::Base
   def breadcrumb_template
   end
 
-  def action_template
+  # The page's buttons: `bar.primary`, `bar.action` and `bar.more`. See `Components::Toolbar`.
+  def toolbar_template(bar)
+  end
+
+  # The container to light in the sidebar: the one on the page, or the one that holds it.
+  def current_container
+    return unless @item.is_a?(Item) && @item.persisted?
+    @item.container? ? @item : @item.parent
   end
 
   def around_template
     render Views::Layouts::Base.new(title:) do
       div(class: "flex flex-row") do
-        render Components::Sidebar.new(account: @account, user: @current_user, current: navigation_key)
+        render Components::Sidebar.new(account: @account, user: @current_user, current: navigation_key, container: current_container)
 
-        div(class: "m-4 flex flex-col w-full") do
-          section(class: "flex flex-col gap-4 p-4 md:gap-8 md:p-8") do
-            title_template
-            div(class: "flex flex-row flex-wrap gap-2 empty:hidden") { action_template }
+        div(class: "min-w-0 flex-1 pb-tabbar md:pb-0") do
+          section(class: "mx-auto flex w-full max-w-4xl flex-col gap-6 px-5 py-6 md:px-10 md:py-10") do
+            div(class: "flex flex-col gap-4 md:flex-row md:items-end md:justify-between") do
+              title_template
+              render Components::Toolbar.new(title: (title if title.is_a?(String))) { |bar| toolbar_template(bar) }
+            end
             render Components::Notices.new
 
             super
-          end
-
-          footer(class: "my-6 mx-auto sm:hidden text-center") do
-            a(href: account_path(@account), class: "btn btn-ghost") { "Manage #{@account.name}" }
           end
         end
       end
@@ -44,7 +49,7 @@ class Views::Dashboard < Views::Base
   end
 
   def title_template
-    div do
+    div(class: "min-w-0 md:flex-1") do
       breadcrumb_template
       render Components::PageTitle.new(title:, subtitle:, icon:)
     end

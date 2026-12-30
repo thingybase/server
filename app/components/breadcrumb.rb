@@ -1,6 +1,6 @@
 class Components::Breadcrumb < Components::Base
   def view_template
-    div(class: "breadcrumbs m-0 p-0") do
+    div(class: "breadcrumbs mb-1 p-0 text-sm text-base-content/60") do
       ul do
         yield
       end

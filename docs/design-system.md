@@ -11,6 +11,18 @@ Turbo Drive navigation, `broadcasts_refreshes` on models for live updates, and
 one Stimulus controller (clipboard). If a design seems to need JavaScript,
 redesign it as a server-rendered resource first.
 
+## Look
+
+Ink on paper, like the drawings. The theme is in
+`app/assets/tailwind/application.css`, for light and dark:
+
+- `primary` is ink (near black, or near white in the dark). One primary
+  button a page; every other button is an outline.
+- Warm greys separate things: `base-200` fills, `base-300` hairlines.
+  Quiet text is `text-base-content/60`.
+- `accent` (yellow) is the only colour. Use it rarely.
+- No shadows or gradients. Panels are `border border-base-300`.
+
 ## Page anatomy
 
 Every account-scoped page is a Phlex view inheriting `Views::Dashboard`,
@@ -18,11 +30,20 @@ which lays out (in order):
 
 1. **Title block** — `Components::PageTitle`, fed by the view's
    `title`, `subtitle`, and `icon` methods. Never hand-roll an `h1`.
-2. **Action row** — the view's optional `action_template`, a horizontal
-   `flex flex-row gap-2` strip of buttons directly under the title.
-3. **Content** — the view's `view_template`, inside
-   `section.flex.flex-col.gap-4.p-4.md:gap-8.md:p-8`. The layout owns
-   spacing; don't add page-level margins inside `view_template`.
+2. **Toolbar** — the view's optional `toolbar_template(bar)`, rendered by
+   `Components::Toolbar` beside the title (under it on a phone). Say
+   `bar.primary` once for the main thing to do, `bar.action` for what people
+   do often, and `bar.more` for the rest, which folds into a menu. Give each
+   an SF Symbol as its `icon:`. Never hand-roll buttons there: the native
+   apps draw these in their own toolbar.
+3. **Content** — the view's `view_template`, inside a centred `max-w-4xl`
+   column. The layout owns spacing; don't add page-level margins inside
+   `view_template`.
+
+`Components::Sidebar` is the account's navigation: down the side of a wide
+window and along the bottom of a phone. Its sections are the native apps'
+tabs, and its list of containers is their sidebar, which they load from
+`Accounts::SidebarsController` as a page of its own.
 
 Breadcrumbs go above the title in `breadcrumb_template`. `Components::Items::Breadcrumb`
 walks from the account down to an item.

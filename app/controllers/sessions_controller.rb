@@ -51,18 +51,20 @@ class SessionsController < ApplicationController
         div(class: "alert alert-error", role: "alert") { flash[:alert] } if flash[:alert]
 
         render Components::Form.new(@authentication, action: email_authentications_path) do |form|
-          div(class: "join w-full") do
+          div(class: "flex flex-col gap-3") do
             render form.field(:email).input(
               type: :email,
-              placeholder: "Enter your email address",
+              placeholder: "Email address",
+              aria_label: "Email address",
+              autocomplete: "email",
               autofocus: true,
-              class: "input input-bordered join-item flex-1 input-lg"
+              class: "input input-lg w-full"
             )
-            form.submit("Continue →", class: "btn btn-primary btn-lg join-item")
+            form.submit("Continue with email", class: "btn btn-primary btn-lg w-full")
           end
         end
 
-        hr(class: "border-base-content/10")
+        div(class: "divider my-0 text-sm text-base-content/50") { "or" }
 
         render OAuthLoginButton.new(url: google_authorization_path, label: "Continue with Google", icon: :google)
       end

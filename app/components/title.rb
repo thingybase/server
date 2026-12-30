@@ -16,6 +16,6 @@ class Components::Title < Components::Base
     end
   end
 
-  def title(&) = h2(class: "font-bold text-2xl md:text-4xl", &)
-  def subtitle(&) = h3(class: "font-semibold text-lg md:text-2xl opacity-60", &)
+  def title(&) = h2(class: "text-2xl font-semibold tracking-tight text-balance", &)
+  def subtitle(&) = h3(class: "text-base-content/60 text-pretty", &)
 end

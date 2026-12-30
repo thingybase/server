@@ -20,69 +20,64 @@ class ItemsController < AccountController
   class Show < View
     def view_template
       DataView @item do |it|
-        it.field(:created_at)
-        it.field(:updated_at)
-        it.field(:user) { @item.user.name }
-        it.field(:expires_at) if @item.expires_at
+        it.field(:kept_in) { kept_in_template }
+        it.field(:expires) { expires_template } if @item.expires_at
+        it.field(:added) do
+          plain "By #{@item.user.name},"
+          whitespace
+          local_time_ago @item.created_at
+        end
       end
     end
 
-    def action_template
-      div(class: "join") do
-        edit(@item, class: "btn join-item") { "Edit" }
-        LinkButton(edit_item_icon_path(@item), class: "join-item") { "Change icon" }
-        LinkButton(label_path(@item.label), class: "join-item") { "Label" }
+    def kept_in_template
+      if @item.parent
+        show(@item.parent, class: "link") { @item.parent.name }
+      else
+        a(href: account_items_path(@account), class: "link") { @account.name }
       end
-
-      Menu(title: "More...") { |menu| menu_template(menu) }
     end
 
-    def menu_template(menu)
-      menu.item do
-        a(href: new_item_copy_path(@item)) { "Copy" }
+    def expires_template
+      plain @item.expires_at.to_date.to_fs(:long)
+      whitespace
+      if @item.expires_at.past?
+        span(class: "badge badge-sm badge-error") { "Expired" }
+      elsif @item.expires_at < 30.days.from_now
+        span(class: "badge badge-sm badge-accent") { "Soon" }
       end
+    end
 
-      menu.item enabled: @account.loanable_list.present? do
-        a(href: new_item_loanable_path(@item)) { "Loan" }
-      end
+    def toolbar_template(bar)
+      bar.action "Edit", [ :edit, @item ], icon: "pencil"
+      bar.action "Change icon", edit_item_icon_path(@item), icon: "photo"
+      bar.action "Label", label_path(@item.label), icon: "qrcode"
+      more_template(bar)
+    end
 
-      menu.item enabled: @account.move.present? do
-        a(href: @item.movement ? movement_path(@item.movement) : new_item_movement_path(@item)) { "Move" }
-      end
-
-      menu.item do
-        delete(@item, confirm: "Are you sure?") { "Delete" }
-      end
+    def more_template(bar)
+      bar.more "Copy", new_item_copy_path(@item), icon: "doc.on.doc"
+      bar.more "Loan", new_item_loanable_path(@item), icon: "heart" if @account.loanable_list.present?
+      bar.more "Move", (@item.movement ? movement_path(@item.movement) : new_item_movement_path(@item)), icon: "box.truck" if @account.move.present?
+      bar.more "Delete", @item, icon: "trash", method: :delete, confirm: "Are you sure?"
     end
   end
 
   class Container < Show
+    def subtitle = Components::List::ItemCard.contents(@item)
+
     def view_template
       render Components::List::Items.new(@item.children.container_then_item)
     end
 
-    def action_template
-      LinkButton(new_item_child_path(@item), :primary) { "+ Add items" }
-
-      div(class: "join") do
-        edit(@item, class: "btn join-item") { "Edit" }
-        LinkButton(new_item_batch_path(@item), class: "join-item") { "Select" }
-        LinkButton(label_path(@item.label), class: "join-item") { "Label" }
-      end
-
-      Menu(title: "More...") { |menu| menu_template(menu) }
-    end
-
-    def menu_template(menu)
-      menu.item do
-        a(href: edit_item_icon_path(@item)) { "Change icon" }
-      end
-
-      menu.item do
-        a(href: item_search_path(@item)) { "Search" }
-      end
-
-      super
+    def toolbar_template(bar)
+      bar.primary "Add items", new_item_child_path(@item)
+      bar.action "Edit", [ :edit, @item ], icon: "pencil"
+      bar.action "Select", new_item_batch_path(@item), icon: "checkmark.circle"
+      bar.action "Label", label_path(@item.label), icon: "qrcode"
+      bar.more "Change icon", edit_item_icon_path(@item), icon: "photo"
+      bar.more "Search", item_search_path(@item), icon: "magnifyingglass"
+      more_template(bar)
     end
   end
 

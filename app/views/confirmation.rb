@@ -6,13 +6,13 @@
 class Views::Confirmation < Components::Base
   def around_template(&)
     render Views::Layouts::Base.new(title: page_title) do
-      div(class: "min-h-screen bg-base-200 flex flex-col") do
-        header(class: "flex justify-between items-center p-6") do
-          a(href: cancel_url, class: "btn btn-ghost") { "← Go Back" }
+      div(class: "min-h-screen flex flex-col") do
+        header(class: "flex justify-between items-center px-4 py-3") do
+          a(href: cancel_url, class: "btn btn-ghost btn-sm") { "← Back" }
           logo_template
         end
 
-        div(class: "flex-1 flex justify-center p-6 md:p-16") do
+        div(class: "flex-1 flex justify-center px-5 py-10 md:py-24") do
           yield
         end
       end
@@ -26,6 +26,6 @@ class Views::Confirmation < Components::Base
   end
 
   def logo_template
-    h1(class: "font-bold text-lg") { "Thingybase" }
+    h1(class: "px-3 font-semibold") { "Thingybase" }
   end
 end

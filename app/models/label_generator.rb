@@ -18,6 +18,10 @@ class LabelGenerator
   Layout = Struct.new(:height, :width, :title_font_size, :detail_font_size, :margin,
     keyword_init: true)
 
+  # How wide the roll of tape is, in millimeters. Every label is cut from it: a small one lies
+  # across the tape and a large one runs along it. The native apps turn the page to suit.
+  TAPE = 62
+
   # Dimensions of Dymo address labels on a roll
   LARGE_LAYOUT = Layout.new(
     height: mm2pt(62),

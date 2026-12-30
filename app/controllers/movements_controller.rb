@@ -31,10 +31,10 @@ class MovementsController < AccountController
   class Show < View
     register_output_helper :local_time
 
-    def action_template
-      LinkButton(movement_path(@movement, format: :pdf), :primary) { "Print" }
-      edit(@movement, class: "btn") { "Edit" }
-      delete(@movement, confirm: "Delete this moving label? The item won't be deleted.", class: "btn btn-outline") { "Delete" }
+    def toolbar_template(bar)
+      bar.primary "Print", movement_path(@movement, format: :pdf), icon: "printer", present: nil
+      bar.action "Edit", [ :edit, @movement ], icon: "pencil"
+      bar.more "Delete", @movement, icon: "trash", method: :delete, confirm: "Delete this moving label? The item won't be deleted."
     end
 
     def view_template

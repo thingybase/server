@@ -9,11 +9,11 @@ class Components::Stats < Components::Base
     end
 
     def title(&)
-      div(class: "stat-title text-primary-content", &)
+      div(class: "stat-title", &)
     end
 
     def value(&)
-      div(class: "stat-value", &)
+      div(class: "stat-value text-3xl font-semibold tracking-tight", &)
     end
 
     def cached_value(*, **, &)
@@ -29,7 +29,7 @@ class Components::Stats < Components::Base
   end
 
   def view_template
-    div(class: "stats bg-primary text-primary-content md:col-span-3 text-center", **@attributes){
+    div(class: "stats border border-base-300 md:col-span-3", **@attributes){
       yield
     }
   end

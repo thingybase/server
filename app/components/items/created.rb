@@ -5,7 +5,7 @@ class Components::Items::Created < Components::Base
   end
 
   def view_template
-    p(role: "status", class: "flex flex-row gap-2") do
+    p(role: "status", class: "flex flex-row flex-wrap gap-x-3 text-sm") do
       span { "#{@item.name} created" }
       show(@item, class: "link") { "View" }
       edit(@item, class: "link") { "Edit" }

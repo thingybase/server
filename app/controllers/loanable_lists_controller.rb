@@ -15,11 +15,11 @@ class LoanableListsController < AccountController
     def icon = "heart"
     def navigation_key = "Borrowing"
 
-    def action_template
-      LinkButton(new_loanable_list_item_path(@loanable_list), :primary) { "+ Add items people can borrow" }
-      LinkButton(loanable_list_members_path(@loanable_list)) { "Manage sharing" }
-      edit(@loanable_list, class: "btn") { "Edit" } if policy(@loanable_list).edit?
-      delete(@loanable_list, confirm: "Delete this list and stop sharing it? Your items won't be deleted.", class: "btn btn-outline") { "Delete" } if policy(@loanable_list).destroy?
+    def toolbar_template(bar)
+      bar.primary "Add items people can borrow", new_loanable_list_item_path(@loanable_list)
+      bar.action "Manage sharing", loanable_list_members_path(@loanable_list), icon: "person.2"
+      bar.action "Edit", [ :edit, @loanable_list ], icon: "pencil" if policy(@loanable_list).edit?
+      bar.more "Delete", @loanable_list, icon: "trash", method: :delete, confirm: "Delete this list and stop sharing it? Your items won't be deleted." if policy(@loanable_list).destroy?
     end
 
     def view_template

@@ -19,10 +19,10 @@ class MovesController < AccountController
 
     attr_accessor :movements
 
-    def action_template
-      LinkButton(new_move_movement_builder_path(@move), :primary) { "+ Create moving label" }
-      edit(@move, class: "btn") { "Edit" } if policy(@move).edit?
-      delete(@move, confirm: "Delete this move and its moving labels? Your items won't be deleted.", class: "btn btn-outline") { "Delete move" } if policy(@move).destroy?
+    def toolbar_template(bar)
+      bar.primary "Create moving label", new_move_movement_builder_path(@move)
+      bar.action "Edit", [ :edit, @move ], icon: "pencil" if policy(@move).edit?
+      bar.more "Delete move", @move, icon: "trash", method: :delete, confirm: "Delete this move and its moving labels? Your items won't be deleted." if policy(@move).destroy?
     end
 
     def view_template

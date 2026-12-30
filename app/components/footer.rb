@@ -8,7 +8,7 @@ class Components::Footer < Components::Base
           h4(class: "text-lg font-bold") { "Create an account in a few minutes" }
           h2(class: "text-md") { "You'll get everything organized in no time" }
         end
-        a(href: launch_path, class: "btn is-medium is-primary", role: "button") { "Sign up →" }
+        a(href: launch_path, class: "btn btn-accent", role: "button") { "Sign up →" }
       end
 
       div(class: "flex flex-col md:flex-row gap-8") do

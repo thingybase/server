@@ -41,6 +41,22 @@ layout: landing
   </div>
 </section>
 
+<section class="hero-lg bg-base-200">
+  <div class="flex flex-col gap-2">
+    <hgroup class="mb-4">
+      <h2 class="text-4xl font-bold">Apps for iPhone, iPad, and Mac</h2>
+      <h3 class="text-2xl">Print a label with one tap. Scan it to see what's inside.</h3>
+    </hgroup>
+    <div class="prose">
+      <p>Thingybase is at home on every screen you own. On your phone it's quick with one thumb, on an iPad or a Mac your rooms and boxes sit in a sidebar beside whatever you're looking at.</p>
+      <p>Tap Print and a label comes out of your label printer, cut to size, with no print dialog in the way. Point your camera at a label on a box and the app opens to what's inside.</p>
+      <p class="text-base-content/60">The apps are in testing now and are coming to the App Store.</p>
+      <p><%= link_to "See the apps →", "/app", class: "link" %></p>
+    </div>
+  </div>
+  <%= image_tag "apps/iphone.png", alt: "The Garage in Thingybase on an iPhone, with a metal shelf, a bike pump, a cordless drill and an extension cord", class: "mx-auto h-auto max-h-[34rem] w-auto max-w-full rounded-[2.5rem] border border-base-300", loading: "lazy" %>
+</section>
+
 <% capture do %>
   <section class="hero-lg bg-success">
     <div class="hero-body">

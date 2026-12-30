@@ -1,5 +1,79 @@
 @import 'tailwindcss';
 @plugin "daisyui";
+
+/*
+  The look: ink on paper, like the drawings. Black and white do the work, warm greys
+  separate things, and yellow is the one colour. Nothing has a shadow or a gradient.
+*/
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: oklch(99.4% 0.002 85);
+  --color-base-200: oklch(97% 0.004 85);
+  --color-base-300: oklch(91.5% 0.006 85);
+  --color-base-content: oklch(23% 0.008 70);
+  --color-primary: oklch(23% 0.008 70);
+  --color-primary-content: oklch(99% 0.002 85);
+  --color-secondary: oklch(45% 0.01 70);
+  --color-secondary-content: oklch(99% 0.002 85);
+  --color-accent: oklch(86% 0.16 92);
+  --color-accent-content: oklch(27% 0.05 85);
+  --color-neutral: oklch(27% 0.008 70);
+  --color-neutral-content: oklch(96% 0.004 85);
+  --color-info: oklch(55% 0.11 240);
+  --color-info-content: oklch(99% 0.002 85);
+  --color-success: oklch(55% 0.11 155);
+  --color-success-content: oklch(99% 0.002 85);
+  --color-warning: oklch(80% 0.14 80);
+  --color-warning-content: oklch(27% 0.05 85);
+  --color-error: oklch(54% 0.17 27);
+  --color-error-content: oklch(99% 0.002 85);
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "dark";
+  default: false;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: oklch(19.5% 0.004 70);
+  --color-base-200: oklch(23% 0.005 70);
+  --color-base-300: oklch(30% 0.006 70);
+  --color-base-content: oklch(94% 0.004 85);
+  --color-primary: oklch(95% 0.004 85);
+  --color-primary-content: oklch(19.5% 0.004 70);
+  --color-secondary: oklch(75% 0.006 85);
+  --color-secondary-content: oklch(19.5% 0.004 70);
+  --color-accent: oklch(86% 0.16 92);
+  --color-accent-content: oklch(27% 0.05 85);
+  --color-neutral: oklch(26% 0.005 70);
+  --color-neutral-content: oklch(94% 0.004 85);
+  --color-info: oklch(74% 0.11 240);
+  --color-info-content: oklch(19.5% 0.004 70);
+  --color-success: oklch(76% 0.13 155);
+  --color-success-content: oklch(19.5% 0.004 70);
+  --color-warning: oklch(83% 0.14 80);
+  --color-warning-content: oklch(27% 0.05 85);
+  --color-error: oklch(70% 0.16 27);
+  --color-error-content: oklch(19.5% 0.004 70);
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
 @plugin "@tailwindcss/typography";
 
 @source "app/content/pages/**/*";
@@ -19,10 +93,72 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+    border-color: var(--color-base-300, currentcolor);
+  }
+
+  body {
+    @apply bg-base-100 text-base-content antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  a:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--color-base-content);
+    outline-offset: 2px;
   }
 }
 
+@layer components {
+  /* Links in running text: underlined quietly, so a page of them stays calm. */
+  .link {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  }
+
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .btn {
+    font-weight: 500;
+  }
+}
+
+/* Buttons that aren't the main thing to do: an outline on the page's own colour. */
+.btn:not(.btn-primary, .btn-secondary, .btn-accent, .btn-neutral, .btn-error, .btn-success, .btn-warning, .btn-info, .btn-ghost, .btn-outline, .btn-link) {
+  --btn-bg: var(--color-base-100);
+  --btn-border: var(--color-base-300);
+}
+
+.btn:not(.btn-primary, .btn-secondary, .btn-accent, .btn-neutral, .btn-error, .btn-success, .btn-warning, .btn-info, .btn-ghost, .btn-outline, .btn-link):hover {
+  --btn-bg: var(--color-base-200);
+}
+
+/* Room for the navigation along the bottom of a phone, which the native apps draw themselves. */
+@utility pb-tabbar {
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.shell-native .pb-tabbar {
+  padding-bottom: 0;
+}
+
+/* A phone-sized native window draws the tabs itself, has no sidebar, and has its own way back. */
+.shell-native [data-shell-sidebar][data-shell-pane],
+.shell-native .breadcrumbs {
+  display: none;
+}
+
+/*
+  The native apps draw the toolbar's buttons in their own bar, so the page keeps only the
+  menu of things people do rarely.
+*/
+.shell-toolbar .toolbar:not(:has(details)) {
+  display: none;
+}
+
+/* Spacing and layout for the public pages: the homepage, help, and projects. */
 @utility gap-container {
   @apply gap-12;
 }
