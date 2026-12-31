@@ -54,7 +54,8 @@ class AccountsController < AccountController
   class Show < Views::Dashboard
     include SuperfeatureHelper
 
-    def subtitle = "#{pluralize @account.items.count, "thing"}, #{pluralize @account.members.count, "person"}"
+    # The owner counts as one of the people, member or not.
+    def subtitle = "#{pluralize @account.items.count, "thing"}, #{pluralize (@account.user_ids | [ @account.user_id ]).size, "person"}"
     def icon = "dashboard-gauge"
     def navigation_key = "Dashboard"
 
