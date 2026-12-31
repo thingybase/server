@@ -58,7 +58,7 @@ gem "anybase", "~> 0.0.15"
 #   gem "sitepress-rails", github: "sitepress/sitepress", branch: "main"
 # end
 #
-gem "sitepress-rails", "~> 4.0"
+gem "sitepress-rails", ">= 5.0.0.beta5", "< 5.1"
 
 # Markdown gem
 gem "redcarpet", "~> 3.6"

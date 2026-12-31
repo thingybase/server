@@ -25,7 +25,7 @@ class UsersController < SuperviewController
   class Form < DataForm
     def view_template
       TextField :name
-      TextField :email, type: :email
+      # An email is how somebody signs in, so it only changes by proving they get mail there.
 
       div(class: "flex flex-row items-center gap-4") do
         Submit { "Save profile" }

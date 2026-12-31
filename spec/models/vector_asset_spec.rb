@@ -14,6 +14,16 @@ RSpec.describe VectorAsset, type: :model do
       end
     end
   end
+  describe ".collection" do
+    it "doesn't reach files outside of itself" do
+      Dir.mktmpdir do |dir|
+        FileUtils.mkdir_p File.join(dir, "inside")
+        FileUtils.cp VectorAsset.find!("icons/folder.svg").path, File.join(dir, "outside.svg")
+        collection = VectorAsset::FileCollection.new(root: Pathname.new(dir).join("inside"))
+        expect(collection.find("../outside.svg")).to be_nil
+      end
+    end
+  end
   describe "#fingerprint" do
     subject { build(:vector_asset, key: "icons/folder.svg") }
     it "is md5 digest of file" do

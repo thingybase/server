@@ -21,7 +21,7 @@ module Accounts::Items
       end
 
       def template(name, url, icon:, detail:)
-        render Components::List::Card.new(name, url, icon:) do |card|
+        render Components::Row.new(name, url, icon:) do |card|
           card.detail { detail }
         end
       end

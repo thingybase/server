@@ -42,7 +42,7 @@ class MovesController < AccountController
     end
 
     def movement_template(movement)
-      render Components::List::Card.new(movement.origin.name, movement, icon: movement.origin.icon) do |card|
+      render Components::Row.new(movement.origin.name, movement, icon: movement.origin.icon) do |card|
         card.detail do
           plain "Move to "
           show(movement.destination, :name, class: "link")

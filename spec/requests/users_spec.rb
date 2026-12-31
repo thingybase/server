@@ -18,6 +18,11 @@ RSpec.describe "Users", type: :request do
       expect(user.reload.name).to eq("New Name")
     end
 
+    it "leaves the email alone, since that's how somebody signs in" do
+      patch user_path(user), params: { user: { name: "New Name", email: "someone-else@example.com" } }
+      expect(user.reload.email).not_to eq("someone-else@example.com")
+    end
+
     it "re-renders the edit form when invalid" do
       patch user_path(user), params: { user: { name: "", email: user.email } }
       expect(response).to have_http_status(:unprocessable_entity)

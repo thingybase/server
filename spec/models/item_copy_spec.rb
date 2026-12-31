@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe ItemCopy, type: :model do
   it { is_expected.to validate_presence_of(:item) }
-  it { is_expected.to validate_numericality_of(:number_of_copies) }
+  it { is_expected.to validate_numericality_of(:number_of_copies).only_integer.is_greater_than(0).is_less_than_or_equal_to(100) }
   describe "#save" do
     let(:item) { create(:item) }
     let(:item_copier) { ItemCopy.new item: item, number_of_copies: 2 }

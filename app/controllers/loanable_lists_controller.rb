@@ -28,7 +28,7 @@ class LoanableListsController < AccountController
       else
         div do
           @loanable_items.each do |loanable|
-            render Components::List::Card.new(loanable.name, loanable, icon: loanable.item.icon) do |card|
+            render Components::Row.new(loanable.name, loanable, icon: loanable.item.icon) do |card|
               card.detail do
                 plain "Added "
                 local_time_ago loanable.created_at
@@ -52,7 +52,7 @@ class LoanableListsController < AccountController
       if @loanable_items.empty?
         p { "There's nothing to borrow right now." }
       else
-        div { @loanable_items.each { render Components::List::Card.new(it.name, icon: it.item.icon) } }
+        div { @loanable_items.each { render Components::Row.new(it.name, icon: it.item.icon) } }
       end
     end
   end

@@ -42,7 +42,7 @@ Thingybase: organize, track & treasure your stuff. Users create **Accounts**, ad
 - New Phlex files get `# frozen_string_literal: true`.
 
 ## Components & Forms
-- Shared components live in `app/components/` and inherit from `Components::Base`. Reuse before building: `PageTitle`, `Breadcrumb`, `DataView`, `Menu`, `SearchField`, `EmptyList`, `List::Items`, `Icon`, `Vector`, `Card`, `Stats`, `Tab`.
+- Shared components live in `app/components/` and inherit from `Components::Base`. Call them by name (`Panel { Row(...) }`); `Components` is a `Phlex::Kit`. Reuse before building: `PageTitle`, `Breadcrumb`, `DataView`, `Menu`, `SearchField`, `EmptyList`, `Section`, `Panel`, `Row`, `Tile`, `Badge`, `Items::List`, `Icon`, `Vector`, `Card`, `Stats`, `Tab`.
 - Forms are Superform: controller-local `Form < DataForm` classes using the field DSL — `TextField :name`, `SelectField :parent, collection`, `CheckboxField :container`, `Submit { "Save" }`. `DataForm` owns DaisyUI styling; don't restyle fields inline.
 - Read `docs/design-system.md` before building new UI.
 

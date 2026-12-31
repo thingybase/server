@@ -14,7 +14,8 @@ class LaunchesController < ApplicationController
   end
 
   def show
-    accounts = policy_scope(Account)
+    # The account somebody used last, so Siri files a label where they've been working.
+    accounts = policy_scope(Account).order(updated_at: :desc, id: :asc)
     account = accounts.first
 
     redirect_to case params[:destination]

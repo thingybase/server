@@ -15,6 +15,16 @@ RSpec.describe "Items", type: :request do
       expect(response.body).to include("Beach umbrella")
     end
 
+    it "pictures the item's label with a code that scans" do
+      get item_path(item)
+      expect(Nokogiri::HTML5(response.body).at_css("svg[aria-label='QR code']")).to be_present
+    end
+
+    it "prints the label from the item's page" do
+      get item_path(item)
+      expect(Nokogiri::HTML5(response.body).at_css("a[data-label-tape]")["href"]).to eq(label_standard_path(item.label, format: :pdf))
+    end
+
     it "shows a container and its contents" do
       create(:item, account: account, user: user, parent: container, name: "Camping stove")
       get item_path(container)
@@ -173,6 +183,12 @@ RSpec.describe "Items", type: :request do
     it "exports the items to a spreadsheet" do
       get account_items_path(account, format: :csv)
       expect(response.body).to include("Beach umbrella,#{item_url(item)}")
+    end
+
+    it "keeps a name from running as a formula in the spreadsheet" do
+      create(:item, account: account, user: user, name: "=HYPERLINK(\"http://example.com\")")
+      get account_items_path(account, format: :csv)
+      expect(response.body).to include("'=HYPERLINK")
     end
 
     it "is forbidden in another account" do

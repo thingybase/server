@@ -9,11 +9,11 @@ class Item < ApplicationRecord
   # Finds items by the words in their name, whatever the order, punctuation or plural:
   # "usbc cables" finds "USB-C cable". People say these out loud, so it has to forgive.
   def self.search_by_name(term)
-    words = term.to_s.downcase.scan(/[[:alnum:]]+/).map { it.length > 3 ? it.delete_suffix("s") : it }
+    words = term.to_s.downcase.scan(/[[:alnum:]]+/).map { it.length > 3 ? it.sub(/(ies|es|s)\z/, "") : it }
     return none if words.empty?
 
     words.inject(all) do |scope, word|
-      scope.where("regexp_replace(lower(#{table_name}.name), '[^[:alnum:]]', '', 'g') LIKE ?", "%#{sanitize_sql_like(word)}%")
+      scope.where("regexp_replace(lower(#{table_name}.name), '[[:punct:][:space:]]', '', 'g') LIKE ?", "%#{sanitize_sql_like(word)}%")
     end
   end
 
@@ -47,6 +47,24 @@ class Item < ApplicationRecord
 
   DEFAULT_CONTAINER_ICON_KEY = "folder".freeze
   DEFAULT_ITEM_ICON_KEY = "object".freeze
+
+  # Expiring within this long is worth a warning.
+  SOON = 30.days
+
+  # What has expired or will soon, the most pressing first.
+  scope :expiring_soon, -> { where(expires_at: ..SOON.from_now.end_of_day).order(:expires_at) }
+
+  # Something is good through the day it expires, whatever the hour.
+  def expired? = expires_at.present? && expires_at.to_date < Date.current
+
+  def expiring_soon? = expires_at.present? && expires_at.to_date <= SOON.from_now.to_date
+
+  # What a container holds, in words: "3 items, 1 container".
+  def contents
+    counts = { "item" => items_count, "container" => containers_count }.select { |_, count| count.positive? }
+    return "Empty" if counts.empty?
+    counts.map { |word, count| "#{count} #{word.pluralize(count)}" }.join(", ")
+  end
 
   def children
     ReadonlyAssociationDelegate.new(association: super, readonly: !container)

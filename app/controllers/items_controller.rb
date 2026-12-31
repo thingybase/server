@@ -19,14 +19,18 @@ class ItemsController < AccountController
 
   class Show < View
     def view_template
-      DataView @item do |it|
-        it.field(:kept_in) { kept_in_template }
-        it.field(:expires) { expires_template } if @item.expires_at
-        it.field(:added) do
-          plain "By #{@item.user.name},"
-          whitespace
-          local_time_ago @item.created_at
+      div(class: "grid grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,1fr)_17rem]") do
+        DataView @item do |it|
+          it.field(:kept_in) { kept_in_template }
+          it.field(:expires) { expires_template } if @item.expires_at
+          it.field(:added) do
+            plain "By #{@item.user.name},"
+            whitespace
+            local_time_ago @item.created_at
+          end
         end
+
+        Section("Label") { render Components::Items::Label.new(@item) }
       end
     end
 
@@ -41,17 +45,12 @@ class ItemsController < AccountController
     def expires_template
       plain @item.expires_at.to_date.to_fs(:long)
       whitespace
-      if @item.expires_at.past?
-        span(class: "badge badge-sm badge-error") { "Expired" }
-      elsif @item.expires_at < 30.days.from_now
-        span(class: "badge badge-sm badge-accent") { "Soon" }
-      end
+      render Components::Items::Expiry.new(@item, brief: true)
     end
 
     def toolbar_template(bar)
       bar.action "Edit", [ :edit, @item ], icon: "pencil"
       bar.action "Change icon", edit_item_icon_path(@item), icon: "photo"
-      bar.action "Label", label_path(@item.label), icon: "qrcode"
       more_template(bar)
     end
 
@@ -64,10 +63,10 @@ class ItemsController < AccountController
   end
 
   class Container < Show
-    def subtitle = Components::List::ItemCard.contents(@item)
+    def subtitle = @item.contents
 
     def view_template
-      render Components::List::Items.new(@item.children.container_then_item)
+      render Components::Items::List.new(@item.children.container_then_item)
     end
 
     def toolbar_template(bar)

@@ -1,6 +1,6 @@
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
-  routes.default_url_options = { host: 'www.thingybase.com' }
+  routes.default_url_options = { host: 'www.thingybase.com', protocol: 'https' }
 
   config.action_mailer.smtp_settings = {
     address:         ENV['SMTP_SERVER'],
@@ -58,6 +58,10 @@ Rails.application.configure do
 
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
   config.force_ssl = true
+
+  # The names this app answers to. A request that claims another, in `Host` or
+  # `X-Forwarded-Host`, is turned away, so links in the emails we send can only point here.
+  config.hosts = %w[www.thingybase.com thingybase.com blazer.thingybase.com thingybase.herokuapp.com]
 
   # Debug logs every SQL query. Set RAILS_LOG_LEVEL=debug to turn that on temporarily.
   config.log_level = ENV.fetch("RAILS_LOG_LEVEL", "info")
