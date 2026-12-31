@@ -3,8 +3,6 @@
 # A place to go, as a box to press: an icon, a name, and a line about it.
 #
 #   Tiles { Tile("Garage", item_path(garage), icon: "garage") { "3 items" } }
-#
-# `Tile::Tall` stands the icon over the name, for the few big things to do on a phone.
 class Components::Tile < Components::Base
   def initialize(title, link, icon: nil, present: "push", **attributes)
     @title = title
@@ -23,15 +21,6 @@ class Components::Tile < Components::Base
       div(class: "min-w-0 flex-1") do
         div(class: "truncate font-medium") { @title }
         div(class: "truncate text-sm text-base-content/60", &about) if about
-      end
-    end
-  end
-
-  class Tall < self
-    def view_template
-      link_to(@link, **mix({ class: "flex flex-1 flex-col items-start gap-3 rounded-box border border-base-300 p-4 font-medium transition-colors hover:bg-base-200 active:bg-base-200" }, @attributes)) do
-        render Components::Icon.new(@icon, class: "w-7") if @icon
-        plain @title
       end
     end
   end

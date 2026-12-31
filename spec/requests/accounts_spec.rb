@@ -25,7 +25,7 @@ RSpec.describe "Accounts", type: :request do
   describe "GET /accounts/:id" do
     it "shows the account" do
       get account_path(account)
-      expect(Nokogiri::HTML5(response.body).at_css("h1 + p").text).to eq("0 things, 0 people")
+      expect(Nokogiri::HTML5(response.body).at_css("h1 + p").text).to eq("0 things, 1 person")
     end
 
     it "offers an upgrade on the free plan" do

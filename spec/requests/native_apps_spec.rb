@@ -15,6 +15,11 @@ RSpec.describe "Native apps", type: :request do
     expect(page.css("nav[data-shell-tabs] a[data-shell-tab]").map { it["data-shell-tab"] }).to eq(%w[items search label people dashboard profile])
   end
 
+  it "leaves people off of an iPhone's tabs, which is for scanning and labelling" do
+    get account_items_path(account), headers: { "User-Agent" => "Mozilla/5.0 (iPhone; CPU iPhone OS 27_0 like Mac OS X) Mobile/15E148 ThingybaseShell/3" }
+    expect(page.css("a[data-shell-tab]").map { it["data-shell-tab"] }).to eq(%w[items search label dashboard profile])
+  end
+
   it "adds tabs for a move and a borrowing list" do
     create(:move, account: account, user: user)
     create(:loanable_list, account: account, user: user)

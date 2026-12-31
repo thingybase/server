@@ -1,4 +1,5 @@
-# Trail from the account down to an item. A block adds a last crumb.
+# Trail from the account down to what holds an item: the title under it names the item.
+# A block adds a last crumb, for a page about the item, and then the item is in the trail.
 class Components::Items::Breadcrumb < Components::Base
   def initialize(item)
     @item = item
@@ -7,7 +8,8 @@ class Components::Items::Breadcrumb < Components::Base
   def view_template
     render Components::Breadcrumb.new do |it|
       it.crumb { a(href: account_items_path(@item.account)) { @item.account.name } }
-      @item.self_and_ancestors.reverse.each do |item|
+      trail = block_given? ? @item.self_and_ancestors : @item.ancestors
+      trail.reverse.each do |item|
         it.crumb { show(item, :name) }
       end
       it.crumb { yield } if block_given?

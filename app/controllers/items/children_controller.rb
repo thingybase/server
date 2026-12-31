@@ -17,7 +17,7 @@ module Items
     class New < Views::Dashboard
       attr_accessor :container, :item, :items, :created_item
 
-      def title = @container.name
+      def title = "Add to #{@container.name}"
       def icon = @container.icon
 
       def breadcrumb_template
@@ -27,11 +27,9 @@ module Items
       def view_template
         render Components::Items::AddForm.new(@item)
         render Components::Items::Created.new(@created_item) if @created_item
-        render Components::Items::List.new(@items.container_then_item)
+        a(href: item_templates_path(@container), class: "link self-start text-sm text-base-content/60") { "Or start from a template" }
 
-        div do
-          a(href: item_templates_path(@container), class: "btn btn-outline") { "Create item from a template..." }
-        end
+        Section("In #{@container.name}") { render Components::Items::List.new(@items.container_then_item) }
       end
     end
 

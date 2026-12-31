@@ -125,6 +125,18 @@
   }
 }
 
+/* One ring on the field being typed in: its own border, in ink. */
+.input:focus,
+.input:focus-within,
+.select:focus,
+.select:focus-within,
+.textarea:focus {
+  outline: 1px solid var(--color-base-content);
+  outline-offset: -1px;
+  border-color: var(--color-base-content);
+  z-index: 1;
+}
+
 /* Buttons that aren't the main thing to do: an outline on the page's own colour. */
 .btn:not(.btn-primary, .btn-secondary, .btn-accent, .btn-neutral, .btn-error, .btn-success, .btn-warning, .btn-info, .btn-ghost, .btn-outline, .btn-link) {
   --btn-bg: var(--color-base-100);
