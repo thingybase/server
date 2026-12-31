@@ -38,7 +38,7 @@ class Views::Dashboard < Views::Base
 
         div(class: "min-w-0 flex-1 pb-tabbar md:pb-0") do
           section(class: "mx-auto flex w-full max-w-4xl flex-col gap-6 px-5 py-6 md:px-10 md:py-10") do
-            div(class: "flex flex-col gap-4 md:flex-row md:items-end md:justify-between") do
+            div(class: "flex flex-col gap-4 md:flex-row md:items-center md:justify-between") do
               title_template
               render Components::Toolbar.new(title: (title if title.is_a?(String))) { |bar| toolbar_template(bar) }
             end

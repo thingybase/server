@@ -41,9 +41,9 @@ module Accounts
       def shortcuts_template
         div(class: "flex flex-row gap-2 md:hidden") do
           template(data: { scan: true }) do
-            render Components::Tile::Tall.new("Scan a label", account_search_path(@account), icon: "camera", present: nil, data: { scan: true })
+            Tile("Scan a label", account_search_path(@account), icon: "camera", present: nil, class: "flex-1", data: { scan: true })
           end
-          render Components::Tile::Tall.new("New label", new_account_label_path(@account), icon: "tags")
+          Tile("New label", new_account_label_path(@account), icon: "tags", class: "flex-1")
         end
       end
 
@@ -66,11 +66,9 @@ module Accounts
       def view_template
         render Components::Items::AddForm.new(@item)
         render Components::Items::Created.new(@created_item) if @created_item
-        render Components::Items::List.new(@items.roots.container_then_item)
+        a(href: account_items_templates_path(@account), class: "link self-start text-sm text-base-content/60") { "Or start from a template" }
 
-        div do
-          a(href: account_items_templates_path(@account), class: "btn btn-outline") { "Create item from a template..." }
-        end
+        Section("In #{@account.name}") { render Components::Items::List.new(@items.roots.container_then_item) }
       end
     end
 

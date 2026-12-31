@@ -102,12 +102,11 @@ Select collections must be policy-scoped (`account_containers.path_options`).
     the line under the title, `row.aside { }` goes at the end. With a link
     the whole row is the link.
   - `Tiles` / `Tile(title, link, icon:) { about }` — places to go, as boxes.
-    `Tile::Tall` is the big phone shortcut.
   - `Badge(:accent | :error | :quiet)` — a flag of a word or two.
 
   Parts take `**attributes` and merge them with `mix`, so a caller can add a
   class or `data:` without the part growing an option. A variant is a nested
-  subclass (`Tile::Tall`), not a flag.
+  subclass, not a flag.
 - **Items** build on those: `Components::Items::List` (containers as tiles,
   then items in rows), `Items::Row`, `Items::Expiry`, and `Items::Label`
   (a picture of the label that scans, with one-tap printing).
