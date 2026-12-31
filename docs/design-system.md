@@ -85,9 +85,35 @@ Select collections must be policy-scoped (`account_containers.path_options`).
 - **Attribute/value pages** (leaf-item show pages): `DataView record do |it|`
   with `it.field(:created_at)` rows — `DataView` owns the table
   styling. Custom values take a block: `it.field(:user) { record.user.name }`.
-- **Collections**: `Components::List::Items` for item lists (with
-  `List::ItemCard`/`Card` cards); `EmptyList` for
-  the zero state — never an unstyled "no results" string.
+- **Lists are composed from five parts.** Call them by name in any view or
+  component; write the classes once, in the part:
+
+  ```ruby
+  Section("Use these soon") do
+    Panel { items.each { |item| Row(item.name, item, icon: item.icon) } }
+  end
+
+  Tiles { rooms.each { |room| Tile(room.name, room, icon: room.icon) { room.contents } } }
+  ```
+
+  - `Section(title)` — a part of a page under a quiet heading.
+  - `Panel` — a bordered box of rows with hairlines between them.
+  - `Row(title, link, icon:)` — one thing in a list. `row.detail { }` adds to
+    the line under the title, `row.aside { }` goes at the end. With a link
+    the whole row is the link.
+  - `Tiles` / `Tile(title, link, icon:) { about }` — places to go, as boxes.
+    `Tile::Tall` is the big phone shortcut.
+  - `Badge(:accent | :error | :quiet)` — a flag of a word or two.
+
+  Parts take `**attributes` and merge them with `mix`, so a caller can add a
+  class or `data:` without the part growing an option. A variant is a nested
+  subclass (`Tile::Tall`), not a flag.
+- **Items** build on those: `Components::Items::List` (containers as tiles,
+  then items in rows), `Items::Row`, `Items::Expiry`, and `Items::Label`
+  (a picture of the label that scans, with one-tap printing).
+- `EmptyList` for the zero state — never an unstyled "no results" string.
+- If a view writes the same classes twice, or a second controller needs the
+  markup, it becomes a part. Not before.
 - **Search**: `SearchField.new(placeholder: "Search #{name}", url:)`
   in the sidebar and on search pages.
 - **Stats**: `Components::Stats` for numeric summaries; `Tab` for

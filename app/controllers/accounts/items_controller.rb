@@ -30,7 +30,8 @@ module Accounts
 
       def view_template
         shortcuts_template
-        render Components::SearchField.new(placeholder: "Search #{@account.name}", url: account_search_path(@account))
+        # A wide window has search in its sidebar.
+        div(class: "md:hidden") { render Components::SearchField.new(placeholder: "Search #{@account.name}", url: account_search_path(@account)) }
         expiring_template
         render Components::Items::List.new(@items.roots.container_then_item)
       end

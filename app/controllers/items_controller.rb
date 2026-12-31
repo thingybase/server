@@ -19,14 +19,18 @@ class ItemsController < AccountController
 
   class Show < View
     def view_template
-      DataView @item do |it|
-        it.field(:kept_in) { kept_in_template }
-        it.field(:expires) { expires_template } if @item.expires_at
-        it.field(:added) do
-          plain "By #{@item.user.name},"
-          whitespace
-          local_time_ago @item.created_at
+      div(class: "grid grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,1fr)_17rem]") do
+        DataView @item do |it|
+          it.field(:kept_in) { kept_in_template }
+          it.field(:expires) { expires_template } if @item.expires_at
+          it.field(:added) do
+            plain "By #{@item.user.name},"
+            whitespace
+            local_time_ago @item.created_at
+          end
         end
+
+        Section("Label") { render Components::Items::Label.new(@item) }
       end
     end
 
@@ -47,7 +51,6 @@ class ItemsController < AccountController
     def toolbar_template(bar)
       bar.action "Edit", [ :edit, @item ], icon: "pencil"
       bar.action "Change icon", edit_item_icon_path(@item), icon: "photo"
-      bar.action "Label", label_path(@item.label), icon: "qrcode"
       more_template(bar)
     end
 
