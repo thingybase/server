@@ -87,7 +87,9 @@ class VectorAsset < ApplicationModel
     end
 
     def find(path)
-      full_path = @root.join(path)
+      full_path = @root.join(path).expand_path
+      # Only what's inside the collection: no `..` or absolute paths out of it.
+      return nil unless full_path.to_s.start_with?("#{@root.expand_path}/")
       return nil unless exist? full_path
       VectorAsset.new(path: full_path, key: key(full_path))
     end

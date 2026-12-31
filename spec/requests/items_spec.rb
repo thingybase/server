@@ -175,6 +175,12 @@ RSpec.describe "Items", type: :request do
       expect(response.body).to include("Beach umbrella,#{item_url(item)}")
     end
 
+    it "keeps a name from running as a formula in the spreadsheet" do
+      create(:item, account: account, user: user, name: "=HYPERLINK(\"http://example.com\")")
+      get account_items_path(account, format: :csv)
+      expect(response.body).to include("'=HYPERLINK")
+    end
+
     it "is forbidden in another account" do
       get account_items_path(other_item.account)
       expect(response).to have_http_status(:forbidden)

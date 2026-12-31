@@ -101,10 +101,13 @@ module Accounts
         CSV.generate do |csv|
           csv << [ "Name", "URL", "Container", "Created at", "Updated at", "Expires at" ]
           @items.includes(:parent).each do |item|
-            csv << [ item.name, item_url(item), item.parent&.name || @account.name, item.created_at, item.updated_at, item.expires_at ]
+            csv << [ cell(item.name), item_url(item), cell(item.parent&.name || @account.name), item.created_at, item.updated_at, item.expires_at ]
           end
         end
       end
+
+      # A name that starts like a formula would run as one in a spreadsheet, so it's quoted.
+      def cell(text) = text.to_s.match?(/\A[=+\-@\t\r]/) ? "'#{text}" : text
 
       # Tracked by `ResourceAnalytics`.
       def resource = @item

@@ -1,7 +1,10 @@
 class ItemCopy < ApplicationModel
   attr_accessor :number_of_copies
 
-  validates :number_of_copies, numericality: { only_integer: true, greater_than: 0 }
+  # More than this at once is a mistake, or somebody trying to tie up the database.
+  MAXIMUM = 100
+
+  validates :number_of_copies, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: MAXIMUM }
   validates :item, presence: true
   validate :copyable
   validate :room_for_copies, if: :item
