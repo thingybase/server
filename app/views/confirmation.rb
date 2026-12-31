@@ -7,7 +7,8 @@ class Views::Confirmation < Components::Base
   def around_template(&)
     render Views::Layouts::Base.new(title: page_title) do
       div(class: "min-h-screen flex flex-col") do
-        header(class: "flex justify-between items-center px-4 py-3") do
+        # The website's way back and its name. The native apps have their own bar.
+        header(**Hyperkit::Attributes.header(title: page_title, class: "flex justify-between items-center px-4 py-3")) do
           a(href: cancel_url, class: "btn btn-ghost btn-sm") { "← Back" }
           logo_template
         end
