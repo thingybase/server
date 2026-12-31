@@ -20,6 +20,55 @@ RSpec.describe "Native apps", type: :request do
     expect(page.css("a[data-shell-tab]").map { it["data-shell-tab"] }).to eq(%w[items search label dashboard profile])
   end
 
+  describe "opening the app" do
+    let(:shell) { { "User-Agent" => "Mozilla/5.0 (iPhone; CPU iPhone OS 27_0 like Mac OS X) Mobile/15E148 ThingybaseShell/202612301730" } }
+    let(:old_app) { { "User-Agent" => "Mozilla/5.0 (iPhone; CPU iPhone OS 27_0 like Mac OS X) Mobile/15E148 ThingybaseShell/1" } }
+
+    it "goes to the account, not the homepage" do
+      get "/", headers: shell
+      expect(response).to redirect_to(launch_url)
+    end
+
+    it "leaves the homepage alone in a browser" do
+      get "/"
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "opens content pages in a browser over the app" do
+      get "/help", headers: shell
+      expect(response.headers["X-Shell-Present"]).to eq("external")
+    end
+
+    it "says nothing of how content opens to a browser" do
+      get "/help"
+      expect(response.headers["X-Shell-Present"]).to be_nil
+    end
+
+    context "when signed out" do
+      before { delete session_path }
+
+      it "lands on signing in" do
+        get "/launch", headers: shell
+        expect(response).to redirect_to(new_session_url)
+      end
+
+      it "signs in with Google through the system's browser" do
+        get new_session_path, headers: shell
+        expect(page.at_css("a[href='#{new_session_handoff_path}']").text).to eq("Continue with Google")
+      end
+
+      it "leaves Google out of an app too old to do that" do
+        get new_session_path, headers: old_app
+        expect(response.body).not_to include("Google")
+      end
+
+      it "keeps Google's own form in a browser" do
+        get new_session_path
+        expect(page.at_css("form[action='#{google_authorization_path}']")).to be_present
+      end
+    end
+  end
+
   it "adds tabs for a move and a borrowing list" do
     create(:move, account: account, user: user)
     create(:loanable_list, account: account, user: user)

@@ -141,7 +141,12 @@ Rails.application.routes.draw do
   resources :users, only: %i[show edit update]
   create :signup
 
-  resource :session, only: %i[new destroy]
+  resource :session, only: %i[new destroy] do
+    nest do
+      # How the native apps sign in with Google: see `Sessions::HandoffsController`.
+      resource :handoff, only: %i[new show]
+    end
+  end
 
   nopassword GoogleAuthorizationsController
   # Google only redirects back to addresses registered in its console, and this one is.
